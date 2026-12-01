@@ -102,7 +102,7 @@ h2.scr{font-size:20px;margin:6px 2px 2px;}
 
 <script>
 "use strict";
-var BUILD="2026-11-16-h";
+var BUILD="2026-12-01-i";
 
 /* =========================================================
    FIELD TYPES — every input is explicitly declared per exercise.
@@ -135,7 +135,7 @@ var FT={
 var LOADK=["load","loadh"];
 
 /* =========================================================
-   PROGRAM — Block 4 v3 (generated from block4.py, 2026-11-16-h)
+   PROGRAM — Block 4 v3 (generated from block4.py, 2026-12-01-i)
    f: field keys. wk: load per week [W1..W4]; "+5%" etc. is computed from your last log.
    rp: target reps (placeholder). rir: target RIR per week. rest: seconds for the rest timer.
    ========================================================= */
@@ -376,9 +376,9 @@ function renderLog(a){
   go1.onclick=function(){sel.week=un.week;chooseSession(un.day,un.week);};
   a.appendChild(card);a.appendChild(go1);
   var row=el('<div class="wkrow"></div>');
-  ORDER.forEach(function(k){row.appendChild(el('<div class="'+(un.done[k]?"ok":"")+'">'+(un.done[k]?"\u2713 ":"")+esc(PROGRAM[k].label)+'</div>'));});
+  ORDER.forEach(function(k){if(isRetired(k,un.week))return;row.appendChild(el('<div class="'+(un.done[k]?"ok":"")+'">'+(un.done[k]?"\u2713 ":"")+esc(PROGRAM[k].label)+'</div>'));});
   a.appendChild(el('<div class="lbl">Week '+un.week+' so far</div>'));a.appendChild(row);
-  a.appendChild(el('<div class="mut" style="margin-top:6px">Order governs, not the weekday: A \u2192 B \u2192 C. Day B (squat) is never dropped. Only two fit? Do B and C with a day between.</div>'));
+  a.appendChild(el('<div class="mut" style="margin-top:6px">Two gym days a week from week 3: Day B on Friday, Day C on Sunday. Day A is retired (board, Dec 1).</div>'));
  }
  a.appendChild(el('<div class="lbl">Or pick any session</div>'));
  a.appendChild(el('<div class="lbl">Week of block</div>'));
@@ -391,7 +391,7 @@ function renderLog(a){
  if(sel.week)a.appendChild(el('<div class="note">'+esc(WEEKTIP[sel.week])+'</div>'));
  a.appendChild(el('<div class="lbl">Session</div>'));
  ["A","B","C","T","X"].forEach(function(k){
-  var b=el('<button class="btn sec">'+dayLabel(k)+' — '+esc(PROGRAM[k].short)+'</button>');
+  var b=el('<button class="btn sec">'+dayLabel(k)+' — '+esc(PROGRAM[k].short)+(RETIRED[k]!=null?' (weeks 1\u2013'+(RETIRED[k]-1)+' only)':'')+'</button>');
   b.onclick=function(){if(!sel.week){alert("Pick a week first.");return;}chooseSession(k,sel.week);};
   a.appendChild(b);
  });
@@ -400,6 +400,9 @@ function renderLog(a){
 }
 /* Up next: the rotation, not the calendar. A week is complete when B, A and C all have a
    finished session in this block; the next gym day is the first one in ORDER not yet done. */
+/* Days dropped from the rotation, and the first week they are dropped from (board ruling 2026-12-01). */
+var RETIRED={A:3};
+function isRetired(d,w){return RETIRED[d]!=null&&w>=RETIRED[d];}
 var TESTS={1:{A:"left/right screen",C:"change of direction + back-extension hold"},4:{B:"broad jump + vertical",C:"change of direction + back-extension hold"}};
 function upNext(){
  var mine=DB.sessions.filter(function(s){return (s.block||2)===BLOCKNUM&&s.status==="done"&&ORDER.indexOf(s.day)>=0&&entryCount(s)>0;});
@@ -411,6 +414,7 @@ function upNext(){
  }
  for(var i=start;i<NWEEKS*n;i++){
   var w=Math.floor(i/n)+1,d=ORDER[i%n];
+  if(isRetired(d,w))continue;
   if(!got[w+d]){var done={};ORDER.forEach(function(k){if(got[w+k])done[k]=true;});return{week:w,day:d,done:done,tests:(TESTS[w]&&TESTS[w][d])||""};}
  }
  return null;
