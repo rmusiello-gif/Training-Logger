@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#1F3864">
+<meta name="apple-mobile-web-app-title" content="Serve">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" type="image/png" href="icon.png">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>Serve Mobility</title>
+<meta name="claude:search" content="Serve Mobility is a phone-first daily mobility app for a deeper tennis racket drop. It holds three short routines (daily, pre-serve primer, long session) built from a library of upper-back, shoulder-blade and shoulder drills, each with steps, a line drawing and one video clip. A guided mode runs one drill per screen with paced reps, timed holds and beeps, and a log shows the daily streak. Dark navy layout with a bottom tab bar, like a workout or stretching timer.">
+<style>
+/* Same look as the Training Logger (build 2026-12-14-n): colours, cards, buttons, routine list, guided layer. */
+:root{--navy:#1F3864;--blue:#2E75B6;--bg:#0f141b;--card:#1a212c;--card2:#222b39;--line:#2f3a4a;--txt:#e8edf4;--mut:#93a1b3;--gold:#e0a800;--good:#3ea76a;--bad:#e05a4a;}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;}
+body{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px));}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+header{position:sticky;top:0;z-index:20;background:linear-gradient(180deg,#1F3864,#16223a);padding:14px 16px 12px;padding-top:calc(14px + env(safe-area-inset-top,0px));box-shadow:0 2px 10px rgba(0,0,0,.4);}
+header .t{font-size:19px;font-weight:800;letter-spacing:.2px;}
+header .s{font-size:12px;color:#b9c6da;margin-top:2px;}
+.wrap{padding:14px 14px 20px;max-width:640px;margin:0 auto;}
+.btn{display:block;width:100%;border:0;border-radius:14px;padding:16px;font-size:17px;font-weight:700;color:#fff;background:var(--blue);margin:10px 0;text-align:center;cursor:pointer;font-family:inherit;}
+.btn.gold{background:var(--gold);color:#20180a;}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--txt);}
+.btn.sm{padding:11px;font-size:14px;}
+.pick{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 4px;}
+.chip{flex:1;min-width:56px;text-align:center;padding:12px 6px;border-radius:12px;background:var(--card);border:1px solid var(--line);font-weight:700;font-size:15px;color:var(--txt);cursor:pointer;font-family:inherit;}
+.chip.on{background:var(--blue);border-color:var(--blue);}
+.sec-h{font-size:12px;font-weight:800;color:var(--gold);text-transform:uppercase;letter-spacing:1px;margin:18px 4px 6px;}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin:10px 0;}
+.exn{font-size:16px;font-weight:800;}
+.tgt{font-size:12.5px;color:#6fb0ee;font-weight:700;margin-top:2px;}
+.tool{flex:1;text-align:center;font-size:12px;font-weight:700;padding:9px 6px;border-radius:9px;background:var(--card2);border:1px solid var(--line);color:var(--txt);text-decoration:none;cursor:pointer;display:block;}
+.tool.on{background:var(--blue);border-color:var(--blue);color:#fff;}
+.meta{font-size:12px;color:var(--mut);margin-top:5px;line-height:1.5;}
+.meta b{color:var(--txt);}
+.tabbar{position:fixed;bottom:0;left:0;right:0;display:flex;background:#121924;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px);z-index:30;}
+.tabbar button{flex:1;background:none;border:0;color:var(--mut);font-size:11px;padding:10px 4px;font-weight:700;cursor:pointer;font-family:inherit;}
+.tabbar button.on{color:#6fb0ee;}
+.tabbar .ic{font-size:19px;display:block;}
+.note{font-size:12.5px;color:#d5c9a4;background:rgba(224,168,0,.08);border:1px solid rgba(224,168,0,.35);border-radius:10px;padding:10px;margin:10px 0;line-height:1.5;}
+.warn{font-size:12.5px;color:#ffd9d3;background:rgba(224,90,74,.12);border:1px solid rgba(224,90,74,.5);border-radius:10px;padding:10px;margin:10px 0;line-height:1.5;}
+h2.scr{font-size:20px;margin:6px 2px 2px;}
+.mut{color:var(--mut);font-size:13px;line-height:1.55;}
+.upnext{background:linear-gradient(135deg,#1F3864,#2E75B6);border-radius:16px;padding:16px;margin:6px 0 12px;}
+.upnext .k{font-size:12px;letter-spacing:1px;text-transform:uppercase;color:#cfe0f5;font-weight:800;}
+.upnext .d{font-size:21px;font-weight:800;margin:4px 0 2px;}
+.upnext .m{font-size:13px;color:#dbe7f6;}
+.wkrow{display:flex;gap:6px;margin:10px 0 2px;}
+.wkrow div{flex:1;text-align:center;padding:9px 2px;border-radius:10px;background:var(--card);border:1px solid var(--line);font-size:13px;font-weight:700;color:var(--mut);}
+.wkrow div.ok{background:rgba(62,167,106,.18);border-color:var(--good);color:#cfe9da;}
+.wkrow div.now{border-color:var(--gold);}
+.wkrow small{display:block;font-size:10px;font-weight:600;margin-top:2px;}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-top:8px;}
+.cal .h{font-size:10px;color:var(--mut);text-align:center;font-weight:700;}
+.cal .c{aspect-ratio:1/1;border-radius:9px;background:var(--card2);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--mut);font-weight:700;}
+.cal .c.ok{background:rgba(62,167,106,.22);border-color:var(--good);color:#cfe9da;}
+.cal .c.now{border-color:var(--gold);}
+.cal .c.fut{opacity:.35;}
+.lrow{display:flex;align-items:center;gap:8px;padding:11px 2px;border-top:1px solid var(--line);font-size:14px;}
+.lrow .ld{flex:1;font-weight:700;}
+.lrow .lw{color:var(--mut);font-size:12.5px;text-align:right;}
+.lrow button{background:transparent;border:1px solid var(--line);color:var(--mut);border-radius:9px;padding:7px 10px;font-size:12px;font-weight:700;font-family:inherit;cursor:pointer;}
+.lrow button.arm{border-color:var(--bad);color:#ffb3a8;}
+.ev{padding:10px 0;border-top:1px solid var(--line);font-size:13.5px;line-height:1.5;color:#dbe4ee;}
+.ev:first-of-type{border-top:0;}
+.ev a{color:#8fc3ff;}
+.grade{display:inline-block;font-size:10px;font-weight:800;padding:2px 7px;border-radius:20px;background:var(--card2);border:1px solid var(--line);color:var(--gold);margin-right:6px;vertical-align:1px;text-transform:uppercase;letter-spacing:.4px;}
+ul.pl{margin:6px 0 0;padding-left:20px;font-size:13.5px;line-height:1.55;color:#dbe4ee;}
+ul.pl li{margin-bottom:5px;}
+/* routine list */
+.rt{margin-top:8px;}
+.rtgo{margin:8px 0 6px;}
+.drow{display:flex;align-items:center;gap:8px;padding:13px 2px;border-top:1px solid var(--line);cursor:pointer;}
+.drow .dn{flex:0 0 20px;color:var(--mut);font-size:13px;font-weight:700;text-align:center;}
+.drow .dname{flex:1;font-size:15px;font-weight:700;line-height:1.3;}
+.drow .ddose{font-size:13px;color:var(--mut);text-align:right;max-width:42%;line-height:1.3;}
+.drow .dchev{color:var(--mut);font-size:20px;line-height:1;transition:transform .15s;}
+.drow.on .dchev{transform:rotate(90deg);}
+.drow.on .dname{color:#8fc3ff;}
+.dbody{background:#141b25;border:1px solid var(--line);border-radius:12px;padding:12px;margin:0 0 10px;}
+.dwhy{font-size:13px;color:var(--mut);line-height:1.45;}
+.dfig{margin:10px 0 6px;}
+.dsteps{margin:8px 0;padding-left:22px;font-size:14.5px;line-height:1.5;color:#dbe4ee;}
+.dsteps li{margin-bottom:6px;}
+.dfeel{font-size:14px;line-height:1.5;color:#c3cfdd;margin:6px 0 10px;}
+.dfeel b{color:var(--txt);}
+button.dwatch,a.dwatch{width:100%;font-size:14px;padding:12px;font-family:inherit;}
+.yt{margin-top:10px;}
+.ytf{position:relative;width:100%;padding-top:56.25%;border-radius:10px;overflow:hidden;background:#000;}
+.ytf iframe{position:absolute;top:0;left:0;width:100%;height:100%;border:0;}
+.ytl{display:block;font-size:13px;color:#8fc3ff;margin-top:8px;text-decoration:none;}
+/* guided layer */
+#mob{display:none;position:fixed;top:0;left:0;right:0;bottom:0;z-index:80;background:var(--bg);overflow-y:auto;-webkit-overflow-scrolling:touch;}
+#mob.on{display:block;}
+body.mob-on{overflow:hidden;}
+.mw{max-width:640px;margin:0 auto;padding:calc(12px + env(safe-area-inset-top,0px)) 16px calc(28px + env(safe-area-inset-bottom,0px));}
+.mtop{display:flex;align-items:center;gap:8px;}
+.mtop .mtitle{flex:1;text-align:center;font-size:13px;color:var(--mut);font-weight:700;}
+.mtop button{background:var(--card2);border:1px solid var(--line);color:var(--txt);border-radius:10px;padding:10px 12px;font-size:14px;font-weight:700;font-family:inherit;}
+.mtop button.arm{border-color:var(--bad);color:#ffb3a8;}
+.mbar{height:6px;background:var(--card2);border-radius:3px;margin-top:12px;overflow:hidden;}
+.mbar div{height:6px;background:var(--blue);}
+.mmeta{font-size:13px;color:var(--mut);margin-top:6px;display:flex;justify-content:space-between;}
+.mname{font-size:24px;font-weight:800;margin-top:12px;line-height:1.2;}
+.mwhy{font-size:14px;color:var(--mut);margin-top:3px;line-height:1.45;}
+.mfig{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;margin-top:12px;}
+.mlab{font-size:15px;font-weight:800;color:var(--gold);text-transform:uppercase;letter-spacing:.6px;margin-top:12px;text-align:center;min-height:20px;}
+.mbig{font-size:62px;font-weight:800;text-align:center;font-variant-numeric:tabular-nums;line-height:1.1;}
+#mob.ready .mbig{color:var(--gold);}
+.msub{font-size:15px;color:var(--mut);text-align:center;min-height:22px;}
+.mkey{font-size:16px;text-align:center;margin:10px 0 4px;line-height:1.45;}
+.mrow{display:flex;gap:8px;margin-top:10px;}
+.mb{flex:1;background:var(--card2);border:1px solid var(--line);color:var(--txt);border-radius:12px;padding:15px 6px;font-size:16px;font-weight:700;font-family:inherit;cursor:pointer;text-align:center;text-decoration:none;}
+.mb.pri{background:var(--blue);border-color:var(--blue);color:#fff;}
+.mb.on{background:var(--blue);border-color:var(--blue);color:#fff;}
+.mdone{text-align:center;padding:40px 0 16px;}
+.mcheck{font-size:64px;color:var(--good);font-weight:800;line-height:1;}
+</style>
+</head>
+<body>
+<header><div class="t">Serve Mobility</div><div class="s" id="hsub">A deeper racket drop, a few minutes a day</div></header>
+<div class="wrap" id="app"></div>
+<div class="tabbar" id="tabs"></div>
+
+<script>
+/* =========================================================
+   SERVE MOBILITY — build 2026-12-30-a
+   One file. Layout and behaviour follow the Training Logger's mobility routines
+   (build 2026-12-14-n): a drill is written once in DRILLS and reused by every routine in
+   ROUTINES; a routine can be read as a list or run guided, one drill per screen.
+   Finishing a guided run logs today. The log lives on this device (localStorage) and,
+   when the page is opened inside Claude, is also kept with the page so phone and
+   computer show the same streak.
+   ========================================================= */
+var BUILD="2026-12-30-b";
+
+/* v = YouTube id of a single-drill clip, vs = its length in seconds, vt = seconds to skip. */
+var DRILLS={
+ bench:{n:"Bench upper-back and lat stretch",g:"bench T-spine extension (prayer stretch)",why:"Lifts the chest and frees the lats: the biggest source of a deeper racket drop",
+  st:["Kneel in front of a bench or chair. Put both elbows on the edge, shoulder-width apart, holding a racket or broomstick with your palms facing up.",
+      "Tuck your tailbone slightly and pull your ribs down, so the low back does not do the arching.",
+      "Sit your hips back toward your heels and let your chest sink toward the floor. Breathe out at the bottom, pause for two seconds, then come back up."],
+  feel:"The upper back opening, and a stretch down the armpit side and the back of the upper arms. Not the low back, and no pinch on top of the shoulder.",
+  key:"Ribs down. Chest sinks. Breathe out at the bottom.",v:"6Fc0u9xPkL8",vs:66},
+ openbook:{n:"Upper-back rotation, lying on your side",g:"T-spine open book",why:"Frees the upper-back twist, so the trunk can coil and uncoil into the upward swing",
+  st:["Lie on your side with your knees bent up to hip height and stacked, arms straight out in front, palms together.",
+      "Keep the knees together on the floor. Lift the top arm up and over toward the floor behind you, letting your eyes and chest follow it.",
+      "Pause for one breath, come back, and repeat. Do the other side after."],
+  feel:"A twist through the middle of your back and a stretch across the chest.",
+  key:"Knees stay stacked. Follow your hand with your eyes.",v:"e71IP2SLrRc",vs:38},
+ wall_slide:{n:"Wall slides",g:"wall slides (wall angels)",why:"Teaches the shoulder blades to glide up and tip back, which makes room to swing up out of the drop",
+  st:["Stand with your back, hips and head against a wall, feet a few inches out, ribs pulled down.",
+      "Put the backs of your elbows and wrists on the wall in a goalpost shape.",
+      "Slide your arms up overhead as far as you can with everything still touching the wall, then slide back down. Slow both ways."],
+  feel:"The muscles between and below the shoulder blades working. The low back stays flat on the wall.",
+  key:"Low back flat. Elbows and wrists stay on the wall.",v:"i_0zLUcE-zk",vs:29},
+ prone_lift:{n:"Face-down goalpost lift-offs",g:"prone 90/90 external-rotation lift-off",why:"Builds the layback with your own muscles, instead of forcing it with a lever",
+  st:["Lie face down with your forehead on a folded towel. Arms out to the sides, elbows bent to right angles at shoulder height, forearms pointing forward, palms down.",
+      "Squeeze your shoulder blades gently back and down. Keep the elbows on the floor and lift your hands and forearms off it.",
+      "Hold for three seconds, then lower slowly. The lift is small: an inch or two is right."],
+  feel:"The back of the shoulders and between the shoulder blades. No pinch at the front or top of the shoulder: if there is one, lift less or skip the drill.",
+  key:"Elbows stay down. Small lift. Three-second hold.",v:"VvkOhk2EgCQ",vs:69},
+ xbody:{n:"Cross-body shoulder stretch",g:"cross-body (posterior shoulder) stretch",why:"Gives back the inward rotation that years of serving take away",
+  st:["Stand or sit tall. Bring your serving arm straight across your chest at shoulder height.",
+      "With the other hand, hold just above the elbow and draw the arm closer to your chest. Keep that shoulder down, away from the ear, and do not let the trunk turn.",
+      "Hold at a mild stretch, about 3 or 4 out of 10, and breathe normally."],
+  feel:"The back of the serving shoulder. A pinch at the front means too far: ease off or lower the arm a little.",
+  key:"Shoulder down. Mild pull at the back of the shoulder.",v:"MzQYpR_QDss",vs:36},
+ roller_ext:{n:"Upper-back bend over a foam roller",g:"foam-roller thoracic extension",why:"Opens the upper-back arch one section at a time",
+  st:["Sit on the floor and lie back with a foam roller across your upper back, just below the shoulder blades. Knees bent, hips on the floor, hands supporting your head.",
+      "Pull your ribs down, then let your upper back bend backward over the roller as you breathe out. The hips stay down.",
+      "Come back up. Every two or three reps, move the roller an inch higher. Stay between the bottom and the top of the shoulder blades."],
+  feel:"A stretch through the upper back and chest. Never roll onto the low back or the neck.",
+  key:"Hips down, ribs down. Bend over the roller, not at the low back.",v:"81kPLsMt6wY",vs:50},
+ cat_cow:{n:"Cat-cow",g:"cat-cow (cat-camel)",why:"Gentle movement through the whole spine before the deeper work",
+  st:["Start on hands and knees: hands under shoulders, knees under hips.",
+      "Round your whole back up toward the ceiling, tucking your chin and tailbone.",
+      "Then let your belly sink and lift your chest and tailbone. Move slowly between the two with your breath."],
+  feel:"Easy movement through the whole spine. Do not push into the end of the range.",
+  key:"Slow. Move every part of the spine.",v:"1Y0YjXS9sKI",vs:62,vt:3},
+ lunge_rot:{n:"Deep lunge with a reach to the ceiling",g:"lunge + T-spine rotation",why:"Hips and upper back together, the way the serve uses them",
+  st:["Step into a long lunge and put both hands on the floor inside the front foot. Rest the back knee on the floor if balance is a problem.",
+      "Keep the hand on the back-leg side planted. Open your chest toward the front knee and reach the other arm up to the ceiling, eyes on that hand.",
+      "Bring the hand back down and repeat. Then switch legs."],
+  feel:"The front of the back hip, and a twist through the upper back.",
+  key:"Chest opens toward the front knee.",v:"qCDFp8cPrqw",vs:42},
+ couch:{n:"Hip-flexor stretch, back foot on a bench",g:"couch stretch",why:"Frees the front of the hip, so the legs can drive up and the chest can stay tall",
+  st:["Kneel in front of a bench with a pad under that knee, and put the top of that foot up on the bench behind you.",
+      "Step the other foot forward so that shin is upright.",
+      "Squeeze the glute on the kneeling side and lift your chest until the front of that thigh stretches. Hold and breathe normally."],
+  feel:"The front of the hip and thigh of the back leg. Not the low back.",
+  key:"Squeeze the back-leg glute. Ribs down, no arching.",v:"QiKl5UoiG5c",vs:32,vt:6},
+ tspine_stand:{n:"Standing upper-back turns",g:"standing T-spine rotations",why:"Loosens the rotation for your swing, with no floor needed",
+  st:["Stand with your feet shoulder-width apart and your arms crossed over your chest.",
+      "Keep your hips facing forward and turn your chest to one side as far as it goes comfortably.",
+      "Turn smoothly to the other side. Each turn counts as one."],
+  feel:"A twist through the middle of your back, not the knees or the low back.",
+  key:"Hips stay square. The chest turns.",v:"PWmNVcs8rJY",vs:39,vt:4},
+ band_er:{n:"Band turn-outs for the shoulder",g:"band external rotation",why:"Warms up the rotator cuff before it has to slow the arm down",
+  st:["Stand side-on to where the band is anchored and hold it in the far hand. Bend that elbow to a right angle and tuck it into your side on a small rolled towel.",
+      "Keep the elbow pinned and turn your forearm outward, away from your belly.",
+      "Return slowly, over two seconds. Use a light band: you could do 25. No band with you? Skip to the next drill."],
+  feel:"The back of the shoulder. No pinching at the front.",
+  key:"Elbow stays pinned to the towel. Slow return.",v:"y8WKcz0vqzg",vs:46,vt:4},
+ serve_drop:{n:"Slow-motion serve drops",g:"shadow serve, racket-drop rehearsal",why:"Carries the new range into the serve itself",
+  st:["With your racket, set up in the trophy position: knees bent, tossing arm up, racket up, chest lifting toward the sky.",
+      "Push up through the legs and keep the hitting arm loose. Let the racket fall behind your back by itself. Do not pull it down.",
+      "Swing up to contact at half speed and finish. Reset before each rep."],
+  feel:"A loose arm, with the racket dropping because the legs push and the chest lifts, not because the shoulder forces it.",
+  key:"Loose arm. Legs and chest drop the racket."}
+};
+Object.keys(DRILLS).forEach(function(k){DRILLS[k].id=k;});
+
+var ROUTINES={
+ daily:{t:"Daily five",when:"Every day · bench or chair, wall, racket or stick",
+  note:"The four highest-return drills plus one stretch for the serving shoulder. Before you serve or lift is ideal; any time of day counts.",
+  steps:[
+   {d:"bench",r:8,pace:6,prep:12},
+   {d:"openbook",r:6,sides:2,pace:5,prep:8},
+   {d:"wall_slide",r:10,pace:5,prep:8},
+   {d:"prone_lift",s:3,r:6,prep:10},
+   {d:"xbody",s:30,sets:2,arm:1,prep:8}]},
+ primer:{t:"Pre-serve primer",when:"Courtside, standing · right before a basket of serves",
+  note:"No floor work. The last drill is the one that matters most: half speed, loose arm.",
+  steps:[
+   {d:"tspine_stand",r:10,pace:2.5},
+   {d:"wall_slide",r:8,pace:5,prep:8},
+   {d:"band_er",r:12,arm:1,prep:8},
+   {d:"serve_drop",r:8,pace:6,prep:8}]},
+ long:{t:"Long session",when:"Twice a week · adds a foam roller and the hips",
+  note:"Everything in the daily routine, plus the spine warm-up, the foam roller and the two hip drills that feed the leg drive.",
+  steps:[
+   {d:"cat_cow",r:8,pace:5},
+   {d:"roller_ext",r:8,pace:6,prep:10},
+   {d:"bench",r:8,pace:6,prep:12},
+   {d:"openbook",r:6,sides:2,pace:5,prep:8},
+   {d:"lunge_rot",r:5,sides:2,pace:4,prep:8},
+   {d:"couch",s:30,sides:2,prep:12},
+   {d:"wall_slide",r:10,pace:5,prep:8},
+   {d:"prone_lift",s:3,r:8,prep:10},
+   {d:"xbody",s:30,sets:2,arm:1,prep:8}]}
+};
+var RORDER=["daily","primer","long"];
+
+/* ---------- helpers ---------- */
+function el(h){var d=document.createElement("div");d.innerHTML=h;return d.firstElementChild;}
+function esc(s){return(s==null?"":String(s)).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+function fmt(s){s=Math.max(0,Math.round(s));var m=Math.floor(s/60),r=s%60;return m+":"+String(r).padStart(2,"0");}
+function nowISO(){return new Date().toISOString();}
+function dayKey(d){d=d||new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+function addDays(d,n){var x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()+n);return x;}
+function keyDate(k){var p=k.split("-");return new Date(+p[0],+p[1]-1,+p[2]);}
+var DOW=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"],MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+function niceDay(k){var d=keyDate(k);return DOW[d.getDay()]+" "+d.getDate()+" "+MON[d.getMonth()];}
+
+/* ---------- the log ----------
+   DB.days["2026-12-30"] = {daily:ISO, primer:ISO, long:ISO, _off:ISO}
+   A routine counts for the day when its stamp is later than _off (so "remove" survives a sync). */
+var LS="serve_mob_v1",DB={days:{},arm:"right"},SYNC="local",cdb=null;
+function loadLocal(){try{var r=localStorage.getItem(LS);if(r){var o=JSON.parse(r);if(o&&o.days)DB=o;if(!DB.arm)DB.arm="right";}}catch(e){}}
+function saveLocal(){try{localStorage.setItem(LS,JSON.stringify(DB));}catch(e){}}
+function dayDone(k){var r=DB.days[k];if(!r)return [];var off=r._off||"";return RORDER.filter(function(id){return r[id]&&r[id]>off;});}
+function isDone(k){return dayDone(k).length>0;}
+function logToday(id){var k=dayKey(),r=DB.days[k]||(DB.days[k]={});r[id]=nowISO();saveLocal();dbPush(k);}
+function unlogDay(k){var r=DB.days[k]||(DB.days[k]={});r._off=nowISO();saveLocal();dbPush(k);}
+function streak(){var d=new Date(),n=0;if(!isDone(dayKey(d)))d=addDays(d,-1);while(isDone(dayKey(d))){n++;d=addDays(d,-1);}return n;}
+function totalDays(){return Object.keys(DB.days).filter(isDone).length;}
+function mergeDay(k,rem){var loc=DB.days[k]||(DB.days[k]={}),ch=false;Object.keys(rem||{}).forEach(function(f){if(typeof rem[f]==="string"&&(!loc[f]||rem[f]>loc[f])){loc[f]=rem[f];ch=true;}});return ch;}
+function sameDay(a,b){a=a||{};b=b||{};var ks={};Object.keys(a).concat(Object.keys(b)).forEach(function(f){ks[f]=1;});return Object.keys(ks).every(function(f){return a[f]===b[f];});}
+function dbPush(k){if(!cdb)return;try{var p=cdb.doc("days/"+k).set({d:k,r:DB.days[k]||{}});if(p&&p.catch)p.catch(function(){});}catch(e){}}
+function dbInit(){
+ try{
+  if(!(window.claude&&window.claude.use))return;
+  window.claude.use("db").then(function(d){
+   if(!d)return;cdb=d;
+   return d.collection("days").get().then(function(snap){
+    var remote={},ch=false;
+    (snap&&snap.docs||[]).forEach(function(x){var v=x&&x.data?x.data():null;if(v&&v.d&&/^\d{4}-\d\d-\d\d$/.test(v.d)){remote[v.d]=v.r||{};if(mergeDay(v.d,v.r))ch=true;}});
+    if(ch)saveLocal();
+    if(!(snap&&snap.metadata&&snap.metadata.fromCache))Object.keys(DB.days).forEach(function(k){if(Object.keys(DB.days[k]).length&&!sameDay(DB.days[k],remote[k]))dbPush(k);});
+    SYNC="claude";if(!mob)render();
+   });
+  }).catch(function(){});
+ }catch(e){}
+}
+
+/* ---------- drawings: same mini-language as the Training Logger ---------- */
+var FCOL={b:"#e8edf4",d:"#73839a",h:"#4da3ff",g:"#e0a800",f:"#3d4a5d"};
+var figN=0;
+function fLine(pts,c,w,dash){return '<polyline points="'+pts.map(function(p){return p[0]+","+p[1];}).join(" ")+'" stroke="'+c+'" stroke-width="'+(w||5)+'" fill="none" stroke-linecap="round" stroke-linejoin="round"'+(dash?' stroke-dasharray="'+dash+'"':'')+'/>';}
+function fArrow(d,id,both){return '<path d="'+d+'" stroke="'+FCOL.g+'" stroke-width="2.5" fill="none" stroke-linecap="round" marker-end="url(#'+id+')"'+(both?' marker-start="url(#'+id+'s)"':'')+'/>';}
+function fPose(p,dx,id){
+ var hi=p.hi||{},o='<g transform="translate('+dx+',0)">';
+ if(p.pre)o+=p.pre.replace(/@A/g,id);
+ ["a2","l2"].forEach(function(k){if(p[k])o+=fLine(p[k],hi[k]?FCOL.h:FCOL.d,5);});
+ if(p.tp)o+='<path d="'+p.tp+'" stroke="'+(hi.t?FCOL.h:FCOL.b)+'" stroke-width="5.5" fill="none" stroke-linecap="round"/>';
+ if(p.t)o+=fLine(p.t,hi.t?FCOL.h:FCOL.b,5.5);
+ if(p.sh)o+=fLine(p.sh,FCOL.b,5.5);
+ ["l1","a1"].forEach(function(k){if(p[k])o+=fLine(p[k],hi[k]?FCOL.h:FCOL.b,5);});
+ if(p.hd)o+='<circle cx="'+p.hd[0]+'" cy="'+p.hd[1]+'" r="'+(p.hr||7.5)+'" fill="#1a212c" stroke="'+FCOL.b+'" stroke-width="4"/>';
+ if(p.x)o+=p.x.replace(/@A/g,id);
+ return o+'</g>';
+}
+function figSVG(key){
+ var f=FIGS[key];if(!f)return "";
+ var id="fa"+(++figN),n=f.g.length,W=f.w||(n*150),o='<svg viewBox="0 0 '+W+' 112" width="100%" style="max-width:'+(n>1?340:190)+'px;display:block;margin:0 auto" role="img" aria-label="'+esc(f.alt||"")+'">';
+ o+='<defs><marker id="'+id+'" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M1 1L8 5L1 9" fill="none" stroke="'+FCOL.g+'" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></marker>';
+ o+='<marker id="'+id+'s" viewBox="0 0 10 10" refX="3" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M9 1L2 5L9 9" fill="none" stroke="'+FCOL.g+'" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>';
+ if(!f.nofloor)o+='<line x1="4" y1="103" x2="'+(W-4)+'" y2="103" stroke="'+FCOL.f+'" stroke-width="2" stroke-linecap="round"/>';
+ f.g.forEach(function(p,i){o+=fPose(p,i*150,id);});
+ if(n>1&&!f.noarrow)o+=fArrow("M141 "+(f.ay||52)+"L159 "+(f.ay||52),id);
+ if(f.cap)o+='<text x="'+(W/2)+'" y="111" text-anchor="middle" font-size="8.5" fill="'+FCOL.d+'" font-family="-apple-system,Arial,sans-serif">'+esc(f.cap)+'</text>';
+ return o+'</svg>';
+}
+var MAT='<rect x="6" y="6" width="134" height="92" rx="8" fill="#202938" stroke="#2f3a4a" stroke-width="1.5"/>';
+var BENCH='<rect x="112" y="62" width="30" height="41" rx="3" fill="#2a3444" stroke="#3d4a5d" stroke-width="2"/>';
+var WALLB='<rect x="22" y="3" width="106" height="96" rx="4" fill="#202938" stroke="#2f3a4a" stroke-width="1.5"/>';
+var ROLL='<circle cx="62" cy="92" r="9" fill="#2a3444" stroke="#e0a800" stroke-width="2.5"/>';
+function ARW(d){return '<path d="'+d+'" stroke="#e0a800" stroke-width="2.5" fill="none" stroke-linecap="round" marker-end="url(#@A)"/>';}
+var FIGS={
+ bench:{alt:"Kneeling with both elbows on a bench, then sitting the hips back so the chest sinks toward the floor",ay:40,g:[
+  {pre:BENCH,hd:[102,68],hr:7,t:[[54,66],[92,58]],a1:[[92,58],[116,60],[112,40]],l1:[[54,66],[54,100],[24,100]],x:'<circle cx="112" cy="38" r="3.5" fill="#e0a800"/>'},
+  {pre:BENCH,hd:[100,84],hr:7,tp:"M40 78Q68 68 90 74",a1:[[90,74],[116,60],[110,42]],l1:[[40,78],[56,100],[24,100]],hi:{t:1},x:'<circle cx="110" cy="40" r="3.5" fill="#e0a800"/>'+ARW("M72 48L72 62")+ARW("M50 62L36 68")}]},
+ openbook:{cap:"seen from above, lying on your side",nofloor:true,alt:"Lying on one side with knees bent; the top arm opens up and over to the other side",g:[
+  {pre:MAT,hd:[24,50],t:[[35,51],[80,53]],l1:[[80,53],[86,80],[116,82]],a1:[[36,52],[38,88]]},
+  {pre:MAT,hd:[24,50],t:[[35,51],[80,53]],l1:[[80,53],[86,80],[116,82]],a2:[[36,52],[38,88]],a1:[[36,50],[40,14]],hi:{a1:1},x:'<path d="M54 84Q74 50 56 18" stroke="#e0a800" stroke-width="2.5" fill="none" stroke-linecap="round" marker-end="url(#@A)"/>'}],noarrow:true},
+ wall_slide:{cap:"seen from the front, back against the wall",alt:"Standing against a wall with arms in a goalpost shape, then sliding them up overhead",ay:60,g:[
+  {pre:WALLB,hd:[75,24],hr:7,sh:[[61,38],[89,38]],t:[[75,38],[75,64]],a1:[[61,38],[45,39],[45,20]],a2:[[89,38],[105,39],[105,20]],l1:[[70,64],[68,82],[66,100]],l2:[[80,64],[82,82],[84,100]],hi:{a1:1,a2:1}},
+  {pre:WALLB,hd:[75,24],hr:7,sh:[[61,38],[89,38]],t:[[75,38],[75,64]],a1:[[61,38],[50,23],[46,8]],a2:[[89,38],[100,23],[104,8]],l1:[[70,64],[68,82],[66,100]],l2:[[80,64],[82,82],[84,100]],hi:{a1:1,a2:1},x:ARW("M36 34L36 14")+ARW("M114 34L114 14")}]},
+ prone_lift:{cap:"seen from above, lying face down",nofloor:true,w:150,alt:"Lying face down with arms in a goalpost shape; the hands and forearms lift off the floor",g:[
+  {pre:MAT,hd:[36,52],hr:7,sh:[[50,38],[50,66]],t:[[48,52],[96,52]],l1:[[96,52],[132,47]],l2:[[96,52],[132,57]],a1:[[50,38],[50,20],[28,20]],a2:[[50,66],[50,84],[28,84]],hi:{a1:1,a2:1},
+   x:'<circle cx="50" cy="20" r="3" fill="#e8edf4"/><circle cx="50" cy="84" r="3" fill="#e8edf4"/><circle cx="24" cy="20" r="6" fill="none" stroke="#e0a800" stroke-width="2" stroke-dasharray="2 3"/><circle cx="24" cy="84" r="6" fill="none" stroke="#e0a800" stroke-width="2" stroke-dasharray="2 3"/>'}]},
+ xbody:{cap:"seen from the front",alt:"Standing with one arm across the chest while the other hand draws it in above the elbow",g:[
+  {hd:[75,13],hr:7,sh:[[60,27],[90,27]],t:[[75,27],[75,54]],a2:[[90,27],[100,44],[84,37]],a1:[[60,27],[82,35],[104,31]],l1:[[70,54],[68,77],[66,100]],l2:[[80,54],[82,77],[84,100]],hi:{a1:1},x:ARW("M106 44L122 44")+'<circle cx="56" cy="24" r="7" fill="none" stroke="#e0a800" stroke-width="2" stroke-dasharray="2 3"/>'}]},
+ roller_ext:{alt:"Lying back over a foam roller placed under the upper back, hands supporting the head, hips on the floor",ay:44,g:[
+  {pre:ROLL,hd:[50,60],hr:7,tp:"M92 97Q76 86 60 74",a1:[[60,74],[46,74],[52,64]],l1:[[92,97],[112,74],[122,100],[133,100]]},
+  {pre:ROLL,hd:[36,84],hr:7,tp:"M92 97Q70 76 47 80",a1:[[47,80],[32,72],[38,82]],l1:[[92,97],[112,74],[122,100],[133,100]],hi:{t:1},x:ARW("M30 54Q22 62 24 72")}]},
+ cat_cow:{alt:"On hands and knees, rounding the back up, then letting it sink with the chest lifted",g:[
+  {hd:[108,77],hr:7,tp:"M98 66Q74 46 52 72",a1:[[98,66],[98,100]],l1:[[52,72],[54,100],[30,100]],hi:{t:1}},
+  {hd:[113,55],hr:7,tp:"M98 66Q74 85 52 72",a1:[[98,66],[98,100]],l1:[[52,72],[54,100],[30,100]],hi:{t:1}}],noarrow:false,ay:40},
+ lunge_rot:{alt:"A deep lunge with one hand on the floor and the other arm reaching up to the ceiling",g:[
+  {hd:[114,43],hr:7,t:[[104,52],[78,74]],a2:[[104,53],[101,77],[97,100]],a1:[[104,52],[103,32],[102,11]],l1:[[78,74],[106,76],[104,100],[116,100]],l2:[[78,74],[54,87],[28,99]],hi:{a1:1},
+   x:'<path d="M124 50Q130 28 114 12" stroke="#e0a800" stroke-width="2.5" fill="none" stroke-linecap="round" marker-end="url(#@A)"/>'}]},
+ couch:{alt:"Half kneeling with the back foot up on a bench behind, chest tall",g:[
+  {pre:'<rect x="16" y="70" width="30" height="33" rx="3" fill="#2a3444" stroke="#3d4a5d" stroke-width="2"/><rect x="50" y="98" width="18" height="5" rx="2" fill="#3d4a5d"/>',hd:[73,24],t:[[72,37],[70,72]],a1:[[72,39],[86,54],[96,68]],l1:[[70,72],[98,72],[98,100],[110,100]],l2:[[70,72],[58,97],[44,71]],hi:{l2:1}}]},
+ tspine_stand:{cap:"seen from the front",alt:"Standing with arms crossed over the chest, turning the chest to each side",g:[
+  {hd:[75,11],hr:7,sh:[[61,25],[89,25]],t:[[75,25],[75,52]],a1:[[61,25],[72,37],[84,30]],a2:[[89,25],[78,37],[66,30]],l1:[[70,52],[67,76],[64,100]],l2:[[80,52],[83,76],[86,100]],hi:{a1:1,a2:1},
+   x:'<path d="M46 34A29 8 0 0 0 104 34" stroke="#e0a800" stroke-width="2.5" fill="none" stroke-linecap="round" marker-end="url(#@A)" marker-start="url(#@As)"/>'}]},
+ band_er:{cap:"seen from the front",alt:"Standing with the elbow bent and tucked at the side; the forearm turns outward against a band",g:[
+  {hd:[66,11],hr:7,sh:[[52,25],[80,25]],t:[[66,25],[66,52]],a2:[[52,25],[48,40],[50,54]],a1:[[80,25],[82,46],[62,50]],l1:[[61,52],[59,76],[57,100]],l2:[[71,52],[73,76],[75,100]],hi:{a1:1},pre:'<line x1="6" y1="50" x2="62" y2="50" stroke="#e0a800" stroke-width="2" stroke-linecap="round"/>'},
+  {hd:[66,11],hr:7,sh:[[52,25],[80,25]],t:[[66,25],[66,52]],a2:[[52,25],[48,40],[50,54]],a1:[[80,25],[82,46],[104,44]],l1:[[61,52],[59,76],[57,100]],l2:[[71,52],[73,76],[75,100]],hi:{a1:1},pre:'<line x1="6" y1="50" x2="104" y2="44" stroke="#e0a800" stroke-width="2" stroke-linecap="round"/>'}]},
+ serve_drop:{alt:"The trophy position with knees bent and racket up, then the legs push up and the racket falls behind the back",ay:70,g:[
+  {hd:[74,28],hr:7,t:[[73,40],[72,66]],a2:[[73,42],[86,28],[92,12]],a1:[[73,42],[55,42],[53,24]],l1:[[72,66],[84,80],[74,100],[86,100]],l2:[[72,66],[66,84],[54,100]],
+   x:'<line x1="53" y1="24" x2="51" y2="15" stroke="#e0a800" stroke-width="2.5" stroke-linecap="round"/><ellipse cx="50" cy="9" rx="4.5" ry="6" fill="none" stroke="#e0a800" stroke-width="2.5"/>'},
+  {hd:[80,20],hr:7,tp:"M72 62Q64 46 75 32",a2:[[75,34],[90,36],[96,48]],a1:[[75,34],[60,24],[57,42]],l1:[[72,62],[76,82],[74,100],[86,100]],l2:[[72,62],[68,82],[62,100]],hi:{a1:1},
+   x:'<line x1="57" y1="42" x2="54" y2="58" stroke="#e0a800" stroke-width="2.5" stroke-linecap="round"/><ellipse cx="53" cy="65" rx="4.5" ry="7" fill="none" stroke="#e0a800" stroke-width="2.5" transform="rotate(8 53 65)"/>'+ARW("M40 44L40 64")+ARW("M100 92L100 74")}]}
+};
+
+/* ---------- routine maths (unchanged from the Logger, plus arm:1 = serving arm only) ---------- */
+var MOB_GAP=2,MOBOPEN={};
+function armName(){return DB.arm==="left"?"left":"right";}
+function mobFmt(sec){sec=Math.round(sec);if(sec>=60){var m=sec/60;return (m===Math.floor(m)?m:m.toFixed(1))+" min";}return sec+" s";}
+function mobDose(st){
+ var pre=(st.sets>1?st.sets+" × ":""),arm=st.arm?" · serving arm":"";
+ if(st.tm)return mobFmt(st.tm);
+ if(st.s&&st.r)return pre+(st.alt?(st.r/2)+" each side":st.r)+" · "+st.s+" s holds";
+ if(st.s)return pre+st.s+" s"+(st.sides?" each side":"")+arm;
+ return pre+(st.alt?(st.r/2)+" each side":st.r+(st.sides?" each side":""))+arm;
+}
+function mobSegs(RT){
+ var out=[];
+ RT.steps.forEach(function(st,si){
+  var sets=st.sets||1;
+  var sides=st.sides?["Left side","Right side"]:(st.arm?["Serving arm ("+armName()+")"]:[""]);
+  var first=true;
+  for(var k=0;k<sets;k++)sides.forEach(function(sd){
+   var lab=[];if(sd)lab.push(sd);if(sets>1)lab.push("set "+(k+1)+" of "+sets);
+   var g={d:st.d,si:si,lab:lab.join(" · "),prep:first?(st.prep||6):Math.max(4,(st.prep||6)-3)};
+   if(st.tm){g.kind="time";g.sec=st.tm;}
+   else if(st.s&&st.r){g.kind="holds";g.sec=st.s;g.n=st.r;g.alt=!!st.alt;}
+   else if(st.s){g.kind="hold";g.sec=st.s;}
+   else{g.kind="reps";g.n=st.r;g.pace=st.pace||3;g.alt=!!st.alt;}
+   out.push(g);first=false;
+  });
+ });
+ if(out.length)out[0].prep=Math.max(out[0].prep,10);   /* time to put the phone down */
+ return out;
+}
+function mobSegSecs(g){return g.kind==="reps"?g.n*g.pace:(g.kind==="holds"?g.n*(g.sec+MOB_GAP):g.sec);}
+function mobSecs(RT){var t=0;mobSegs(RT).forEach(function(g){t+=g.prep+mobSegSecs(g);});return t;}
+function mobSummary(RT){return RT.steps.length+" drills · about "+Math.max(1,Math.round(mobSecs(RT)/60))+" min";}
+
+/* ---------- clips ----------
+   A clip plays inside the app only where the host allows it (GitHub Pages, like the Logger).
+   Inside Claude, pages cannot embed other sites, so the clip opens in YouTube instead. */
+var EMBED=/(^|\.)github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname);
+function ytUrl(D){return "https://www.youtube.com/watch?v="+D.v+(D.vt?"&t="+D.vt+"s":"");}
+function ytBox(D){
+ var box=el('<div class="yt"></div>');
+ if(navigator.onLine===false){box.appendChild(el('<div class="mut">No signal right now. The clip needs a connection; the steps and the drawing do not.</div>'));return box;}
+ box.appendChild(el('<div class="ytf"><iframe src="https://www.youtube-nocookie.com/embed/'+D.v+'?playsinline=1&amp;rel=0&amp;modestbranding=1'+(D.vt?'&amp;start='+D.vt:'')+'" title="'+esc(D.n)+'" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>'));
+ box.appendChild(el('<a class="ytl" target="_blank" rel="noopener" href="'+esc(ytUrl(D))+'">Clip not playing? Open it in YouTube ›</a>'));
+ return box;
+}
+function clipLabel(D){return "▶ Watch this drill · "+(D.vs-(D.vt||0))+" s"+(EMBED?"":" · opens YouTube");}
+function drillSteps(D){var ol=el('<ol class="dsteps"></ol>');D.st.forEach(function(x){ol.appendChild(el('<li>'+esc(x)+'</li>'));});return ol;}
+function drillBody(D){
+ var b=el('<div class="dbody"></div>');
+ b.appendChild(el('<div class="dwhy">'+esc(D.why)+(D.g&&D.g.toLowerCase()!==D.n.toLowerCase()?' · gym name: '+esc(D.g):'')+'</div>'));
+ if(FIGS[D.id])b.appendChild(el('<div class="dfig">'+figSVG(D.id)+'</div>'));
+ b.appendChild(drillSteps(D));
+ b.appendChild(el('<div class="dfeel"><b>You should feel:</b> '+esc(D.feel)+'</div>'));
+ if(!D.v){b.appendChild(el('<div class="mut">No clip for this one: it is your own serve, slowed down.</div>'));return b;}
+ if(!EMBED){b.appendChild(el('<a class="tool dwatch" target="_blank" rel="noopener" href="'+esc(ytUrl(D))+'">'+esc(clipLabel(D))+'</a>'));return b;}
+ var w=el('<button class="tool dwatch">'+esc(clipLabel(D))+'</button>'),slot=el('<div></div>');
+ w.onclick=function(){if(slot.firstChild){slot.innerHTML="";w.classList.remove("on");}else{slot.appendChild(ytBox(D));w.classList.add("on");}};
+ b.appendChild(w);b.appendChild(slot);
+ return b;
+}
+function mobList(rid){
+ var RT=ROUTINES[rid],w=el('<div class="rt"></div>');
+ var gb=el('<button class="btn '+(rid==="daily"?"gold":"")+' sm rtgo">▶ Start guided routine</button>');
+ gb.onclick=function(){mobOpen(rid);};w.appendChild(gb);
+ w.appendChild(el('<div class="meta">One drill per screen, timed and counted for you. Or tap any drill below to see what it is and watch it.</div>'));
+ RT.steps.forEach(function(st,i){
+  var D=DRILLS[st.d],key=rid+":"+i;
+  var row=el('<div class="drow"><div class="dn">'+(i+1)+'</div><div class="dname">'+esc(D.n)+'</div><div class="ddose">'+esc(mobDose(st))+'</div><div class="dchev">›</div></div>');
+  var slot=el('<div></div>');
+  function setOpen(open){slot.innerHTML="";row.classList.toggle("on",open);if(open)slot.appendChild(drillBody(D));MOBOPEN[key]=open;}
+  row.onclick=function(){setOpen(!row.classList.contains("on"));};
+  w.appendChild(row);w.appendChild(slot);if(MOBOPEN[key])setOpen(true);
+ });
+ return w;
+}
+
+/* ---------- GUIDED ROUTINE ----------
+   Runs against the clock (Date.now), so a locked phone cannot stall it.
+   Reps are paced for you; holds count down. Pause, Back and Next are always there. */
+var mob=null,mobInt=null,mobWL=null,tCtx=null;
+function tUnlock(){try{var C=window.AudioContext||window.webkitAudioContext;if(!C)return;if(!tCtx)tCtx=new C();if(tCtx.state==="suspended")tCtx.resume();}catch(e){}}
+function mobMuted(){try{return localStorage.getItem("serve_mob_mute")==="1";}catch(e){return false;}}
+function mobSnd(kind){
+ if(mobMuted())return;
+ try{
+  if(!tCtx)return;
+  var pat=kind==="tick"?[[0,660,0.06,0.12]]:(kind==="go"?[[0,880,0.16,0.35]]:(kind==="end"?[[0,880,0.14,0.4],[0.22,1175,0.22,0.4]]:[[0,880,0.14,0.4],[0.2,1175,0.14,0.4],[0.4,1568,0.32,0.4]]));
+  pat.forEach(function(q){var g=tCtx.createGain(),os=tCtx.createOscillator();os.frequency.value=q[1];os.connect(g);g.connect(tCtx.destination);var t0=tCtx.currentTime+q[0];g.gain.setValueAtTime(0.0001,t0);g.gain.exponentialRampToValueAtTime(q[3],t0+0.015);g.gain.exponentialRampToValueAtTime(0.0001,t0+q[2]);os.start(t0);os.stop(t0+q[2]+0.05);});
+ }catch(e){}
+}
+function mobLock(on){
+ try{
+  if(on){if(navigator.wakeLock&&navigator.wakeLock.request)navigator.wakeLock.request("screen").then(function(l){mobWL=l;}).catch(function(){});}
+  else if(mobWL){mobWL.release();mobWL=null;}
+ }catch(e){}
+}
+function mobOpen(rid){
+ tUnlock();
+ var RT=ROUTINES[rid];
+ mob={rid:rid,RT:RT,segs:mobSegs(RT),i:0,phase:"ready",end:0,left:0,paused:false,count:0,clip:false,steps:false,armed:false};
+ var o=document.getElementById("mob");
+ if(!o){o=document.createElement("div");o.id="mob";document.body.appendChild(o);}
+ o.className="on";document.body.classList.add("mob-on");
+ mobLock(true);mobEnter();
+ clearInterval(mobInt);mobInt=setInterval(mobTick,200);
+}
+function mobClose(){
+ clearInterval(mobInt);mobInt=null;mobLock(false);
+ var o=document.getElementById("mob");if(o){o.className="";o.innerHTML="";}
+ document.body.classList.remove("mob-on");mob=null;
+ var y=window.scrollY;render();try{window.scrollTo(0,y);}catch(e){}
+}
+function mobEnter(){var g=mob.segs[mob.i];mob.phase="ready";mob.paused=false;mob.count=0;mob.clip=false;mob.armed=false;mob.end=Date.now()+g.prep*1000;mobDraw();}
+function mobRun(){var g=mob.segs[mob.i];mob.phase="run";mob.count=0;mob.end=Date.now()+(g.kind==="reps"?g.pace:g.sec)*1000;mobSnd("go");mobDraw();}
+function mobNext(auto){
+ if(!mob)return;
+ if(mob.i>=mob.segs.length-1){mobDone();return;}
+ mob.i++;if(auto)mobSnd("end");mobEnter();
+}
+function mobPrev(){
+ if(!mob)return;
+ if(mob.phase==="done"){mob.i=mob.segs.length-1;mobEnter();return;}
+ if(mob.phase==="ready"&&mob.i>0)mob.i--;
+ mobEnter();
+}
+function mobPause(){
+ if(!mob||mob.phase==="done")return;
+ if(mob.paused){mob.paused=false;mob.end=Date.now()+mob.left;}
+ else{mob.paused=true;mob.left=Math.max(0,mob.end-Date.now());}
+ mobDraw();
+}
+function mobDone(){mob.phase="done";logToday(mob.rid);mobSnd("done");mobDraw();}
+function mobTick(){
+ if(!mob||mob.paused||mob.phase==="done")return;
+ var g=mob.segs[mob.i],now=Date.now();
+ if(mob.phase==="ready"){if(now>=mob.end)mobRun();else mobPaint();return;}
+ if(mob.phase==="gap"){if(now>=mob.end){mob.phase="run";mob.end=now+g.sec*1000;mobSnd("go");mobDraw();}else mobPaint();return;}
+ if(now<mob.end){mobPaint();return;}
+ if(g.kind==="reps"){
+  while(now>=mob.end&&mob.count<g.n){mob.count++;mob.end+=g.pace*1000;}
+  if(mob.count>=g.n){mobNext(true);return;}
+  mobSnd("tick");mobPaint();return;
+ }
+ if(g.kind==="holds"){
+  mob.count++;
+  if(mob.count>=g.n){mobNext(true);return;}
+  mobSnd("end");mob.phase="gap";mob.end=now+MOB_GAP*1000;mobDraw();return;
+ }
+ mobNext(true);
+}
+function mobLeftSecs(){
+ var t=0;for(var j=mob.i+1;j<mob.segs.length;j++)t+=mob.segs[j].prep+mobSegSecs(mob.segs[j]);
+ var g=mob.segs[mob.i],cur=Math.max(0,(mob.paused?mob.left:(mob.end-Date.now()))/1000);
+ if(mob.phase==="ready")t+=cur+mobSegSecs(g);
+ else if(g.kind==="reps")t+=cur+(g.n-mob.count-1)*g.pace;
+ else if(g.kind==="holds")t+=cur+(g.n-mob.count-1)*(g.sec+MOB_GAP);
+ else t+=cur;
+ return Math.max(0,t);
+}
+function mobPaint(){
+ if(!mob)return;
+ var big=document.getElementById("mbig"),sub=document.getElementById("msub"),lf=document.getElementById("mleft");
+ if(!big)return;
+ var g=mob.segs[mob.i],left=Math.max(0,(mob.paused?mob.left:(mob.end-Date.now()))/1000);
+ if(mob.phase==="ready"){big.textContent=String(Math.max(1,Math.ceil(left)));sub.textContent="Get into position";}
+ else if(mob.phase==="gap"){big.textContent="Rest";sub.textContent="Next hold: "+(mob.count+1)+" of "+g.n;}
+ else if(g.kind==="reps"){big.textContent=Math.min(g.n,mob.count+1)+" / "+g.n;sub.textContent="reps · follow the count";}
+ else if(g.kind==="holds"){big.textContent=fmt(Math.ceil(left));sub.textContent="Hold "+(mob.count+1)+" of "+g.n;}
+ else{big.textContent=fmt(Math.ceil(left));sub.textContent=g.kind==="hold"?"Hold":"Keep going";}
+ if(lf)lf.textContent="about "+Math.max(1,Math.round(mobLeftSecs()/60))+" min left";
+}
+function mobDraw(){
+ if(!mob)return;
+ var o=document.getElementById("mob");o.innerHTML="";
+ var w=el('<div class="mw"></div>');o.appendChild(w);
+ var top=el('<div class="mtop"><button class="mx'+(mob.armed?" arm":"")+'">'+(mob.armed?"Tap again to stop":"✕ Close")+'</button><div class="mtitle">'+esc(mob.RT.t)+'</div><button class="msnd">'+(mobMuted()?"Sound off":"Sound on")+'</button></div>');
+ top.querySelector(".mx").onclick=function(){
+  /* the page cannot show a confirm box inside Claude, so stopping mid-routine takes two taps */
+  if(mob.phase!=="done"&&mob.i>0&&!mob.armed){mob.armed=true;mobDraw();return;}
+  mobClose();
+ };
+ top.querySelector(".msnd").onclick=function(){try{localStorage.setItem("serve_mob_mute",mobMuted()?"0":"1");}catch(e){}this.textContent=mobMuted()?"Sound off":"Sound on";};
+ w.appendChild(top);
+ if(mob.phase==="done"){
+  o.className="on";
+  var n=streak();
+  w.appendChild(el('<div class="mdone"><div class="mcheck">✓</div><div class="mname">Routine complete</div><div class="mwhy">Logged for today. '+(n>1?n+" days in a row.":"Day one of the streak.")+'</div></div>'));
+  var bk=el('<button class="btn gold">Done</button>');bk.onclick=mobClose;w.appendChild(bk);
+  var ag=el('<button class="btn ghost sm">Go back to the last drill</button>');ag.onclick=mobPrev;w.appendChild(ag);
+  return;
+ }
+ var g=mob.segs[mob.i],D=DRILLS[g.d],N=mob.RT.steps.length;
+ o.className="on "+(mob.phase==="ready"?"ready":"run");
+ w.appendChild(el('<div class="mbar"><div style="width:'+Math.round(100*mob.i/mob.segs.length)+'%"></div></div>'));
+ w.appendChild(el('<div class="mmeta"><span>Drill '+(g.si+1)+' of '+N+'</span><span id="mleft"></span></div>'));
+ w.appendChild(el('<div class="mname">'+esc(D.n)+'</div>'));
+ w.appendChild(el('<div class="mwhy">'+esc(D.why)+'</div>'));
+ if(FIGS[D.id])w.appendChild(el('<div class="mfig">'+figSVG(D.id)+'</div>'));
+ w.appendChild(el('<div class="mlab">'+esc(g.lab||" ")+'</div>'));
+ w.appendChild(el('<div class="mbig" id="mbig"></div>'));
+ w.appendChild(el('<div class="msub" id="msub"></div>'));
+ w.appendChild(el('<div class="mkey">'+esc(D.key)+'</div>'));
+ var r1=el('<div class="mrow"><button class="mb" id="mprev">‹ Back</button><button class="mb" id="mpause">'+(mob.paused?"Resume":"Pause")+'</button><button class="mb pri" id="mnext">'+(mob.i>=mob.segs.length-1?"Finish":"Next ›")+'</button></div>');
+ r1.querySelector("#mprev").onclick=mobPrev;r1.querySelector("#mpause").onclick=mobPause;r1.querySelector("#mnext").onclick=function(){mobNext(false);};
+ w.appendChild(r1);
+ var r2=el('<div class="mrow"></div>');
+ if(D.v&&EMBED){var cb=el('<button class="mb'+(mob.clip?" on":"")+'">▶ Watch this drill</button>');cb.onclick=function(){mob.clip=!mob.clip;if(mob.clip&&!mob.paused){mob.paused=true;mob.left=Math.max(0,mob.end-Date.now());}mobDraw();};r2.appendChild(cb);}
+ else if(D.v){var ca=el('<a class="mb" target="_blank" rel="noopener" href="'+esc(ytUrl(D))+'">▶ Watch on YouTube</a>');ca.onclick=function(){if(!mob.paused){mob.paused=true;mob.left=Math.max(0,mob.end-Date.now());setTimeout(mobDraw,50);}};r2.appendChild(ca);}
+ var sbn=el('<button class="mb'+(mob.steps?" on":"")+'">How to do it</button>');sbn.onclick=function(){mob.steps=!mob.steps;mobDraw();};r2.appendChild(sbn);
+ w.appendChild(r2);
+ if(mob.paused)w.appendChild(el('<div class="note" style="text-align:center">Paused. Tap Resume when you are ready.</div>'));
+ if(mob.clip&&EMBED)w.appendChild(ytBox(D));
+ if(mob.steps){var sb=el('<div class="dbody" style="margin-top:10px"></div>');sb.appendChild(drillSteps(D));sb.appendChild(el('<div class="dfeel"><b>You should feel:</b> '+esc(D.feel)+'</div>'));w.appendChild(sb);}
+ mobPaint();
+}
+document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible"&&mob){mobLock(true);mobTick();}});
+
+/* ---------- screens ---------- */
+var TAB="today",ARMED=null;
+var TABS=[["today","◉","Today"],["drills","☰","Drills"],["log","▦","Log"],["guide","?","Guide"]];
+function go(t){TAB=t;ARMED=null;render();try{window.scrollTo(0,0);}catch(e){}}
+function drawTabs(){
+ var b=document.getElementById("tabs");b.innerHTML="";
+ TABS.forEach(function(t){var x=el('<button class="'+(TAB===t[0]?"on":"")+'"><span class="ic">'+t[1]+'</span>'+t[2]+'</button>');x.onclick=function(){go(t[0]);};b.appendChild(x);});
+}
+function weekRow(){
+ var today=new Date(),mon=addDays(today,-((today.getDay()+6)%7)),w=el('<div class="wkrow"></div>');
+ for(var i=0;i<7;i++){var d=addDays(mon,i),k=dayKey(d);w.appendChild(el('<div class="'+(isDone(k)?"ok":"")+(k===dayKey(today)?" now":"")+'">'+(isDone(k)?"✓":"·")+'<small>'+DOW[d.getDay()]+'</small></div>'));}
+ return w;
+}
+function showToday(a){
+ var k=dayKey(),done=dayDone(k),n=streak();
+ var head=done.length?"Done today":"Not done yet today";
+ var sub=done.length?done.map(function(id){return ROUTINES[id].t;}).join(" + "):"The daily five takes about "+Math.max(1,Math.round(mobSecs(ROUTINES.daily)/60))+" minutes.";
+ a.appendChild(el('<div class="upnext"><div class="k">'+esc(niceDay(k))+' · streak '+n+(n===1?" day":" days")+'</div><div class="d">'+esc(head)+'</div><div class="m">'+esc(sub)+'</div></div>'));
+ a.appendChild(weekRow());
+ RORDER.forEach(function(rid){
+  var RT=ROUTINES[rid],c=el('<div class="card"><div class="exn">'+esc(RT.t)+(done.indexOf(rid)>=0?' <span style="color:var(--good)">✓</span>':'')+'</div><div class="tgt">'+esc(mobSummary(RT))+'</div><div class="meta">'+esc(RT.when)+'</div><div class="meta">'+esc(RT.note)+'</div></div>');
+  c.appendChild(mobList(rid));a.appendChild(c);
+ });
+ a.appendChild(el('<div class="warn"><b>The one rule.</b> A stretch in the upper back, the armpit side or the chest is right. A sharp pinch at the top or front of the shoulder is not: back off or skip that drill. Forcing past a block does not build range.</div>'));
+}
+function showDrills(a){
+ a.appendChild(el('<h2 class="scr">All drills</h2>'));
+ a.appendChild(el('<div class="mut">'+Object.keys(DRILLS).length+' drills, each written once. Tap one for the steps, the drawing and its clip.</div>'));
+ var c=el('<div class="card"></div>');
+ Object.keys(DRILLS).forEach(function(k,i){
+  var D=DRILLS[k],key="lib:"+k;
+  var used=RORDER.filter(function(r){return ROUTINES[r].steps.some(function(s){return s.d===k;});}).map(function(r){return ROUTINES[r].t;}).join(", ");
+  var row=el('<div class="drow"'+(i===0?' style="border-top:0"':'')+'><div class="dname">'+esc(D.n)+'<div class="meta" style="font-weight:400">'+esc(used)+'</div></div><div class="dchev">›</div></div>'),slot=el('<div></div>');
+  function setOpen(open){slot.innerHTML="";row.classList.toggle("on",open);if(open)slot.appendChild(drillBody(D));MOBOPEN[key]=open;}
+  row.onclick=function(){setOpen(!row.classList.contains("on"));};
+  c.appendChild(row);c.appendChild(slot);if(MOBOPEN[key])setOpen(true);
+ });
+ a.appendChild(c);
+}
+function showLog(a){
+ var n=streak(),tot=totalDays(),today=new Date(),tk=dayKey(today);
+ a.appendChild(el('<h2 class="scr">Log</h2>'));
+ a.appendChild(el('<div class="upnext"><div class="k">Streak</div><div class="d">'+n+(n===1?" day":" days")+' in a row</div><div class="m">'+tot+(tot===1?" day":" days")+' logged in total</div></div>'));
+ var c=el('<div class="card"><div class="exn">Last five weeks</div></div>'),g=el('<div class="cal"></div>');
+ ["M","T","W","T","F","S","S"].forEach(function(x){g.appendChild(el('<div class="h">'+x+'</div>'));});
+ var mon=addDays(today,-((today.getDay()+6)%7)-28);
+ for(var i=0;i<35;i++){var d=addDays(mon,i),k=dayKey(d);g.appendChild(el('<div class="c'+(isDone(k)?" ok":"")+(k===tk?" now":"")+(k>tk?" fut":"")+'">'+d.getDate()+'</div>'));}
+ c.appendChild(g);a.appendChild(c);
+ if(!isDone(tk)){var mk=el('<button class="btn ghost sm">I did the daily five without the timer: log today</button>');mk.onclick=function(){logToday("daily");render();};a.appendChild(mk);}
+ var keys=Object.keys(DB.days).filter(isDone).sort().reverse();
+ var l=el('<div class="card"><div class="exn">Days logged</div></div>');
+ if(!keys.length)l.appendChild(el('<div class="mut" style="margin-top:6px">Nothing yet. Finish a guided routine and it appears here.</div>'));
+ keys.slice(0,60).forEach(function(k){
+  var row=el('<div class="lrow"><div class="ld">'+esc(niceDay(k))+'</div><div class="lw">'+esc(dayDone(k).map(function(id){return ROUTINES[id].t;}).join(" + "))+'</div><button class="'+(ARMED===k?"arm":"")+'">'+(ARMED===k?"Tap again":"Remove")+'</button></div>');
+  row.querySelector("button").onclick=function(){if(ARMED===k){ARMED=null;unlogDay(k);}else ARMED=k;render();};
+  l.appendChild(row);
+ });
+ a.appendChild(l);
+ a.appendChild(el('<div class="mut">'+(SYNC==="claude"?"Saved on this device and kept with this page in Claude, so your phone and computer show the same log.":"Saved on this device.")+'</div>'));
+}
+function showGuide(a){
+ a.appendChild(el('<h2 class="scr">Guide</h2>'));
+ a.appendChild(el('<div class="card"><div class="exn">What a deep racket drop is made of</div><ul class="pl">'+
+  '<li><b>Upper-back arch.</b> The chest lifts toward the sky. If the upper back is stiff, the shoulder joint has to supply all the range.</li>'+
+  '<li><b>Shoulder blades that tip back</b>, with loose lats and chest letting them.</li>'+
+  '<li><b>Shoulder layback</b> (outward rotation). Tennis players usually have more of this than they need on the serving side, and less inward rotation.</li>'+
+  '<li><b>A loose arm and leg drive.</b> The racket is not pulled down. The legs push, the chest lifts, and the racket falls like the end of a whip.</li></ul></div>'));
+ a.appendChild(el('<div class="card"><div class="exn">How to use it</div><ul class="pl">'+
+  '<li><b>Daily five</b> every day, about five minutes. Little and often beats one long session.</li>'+
+  '<li><b>Pre-serve primer</b> courtside before a basket of serves.</li>'+
+  '<li><b>Long session</b> twice a week, in place of the daily five that day.</li>'+
+  '<li>Holds stay mild, 3 or 4 out of 10. Reps are slow, with a breath out at the end of the range.</li>'+
+  '<li>Expect to feel the difference in the drills within two to three weeks, and in the serve a little later. Nobody has measured how long it takes for you.</li></ul></div>'));
+ a.appendChild(el('<div class="card"><div class="exn">What changed from the original list</div><ul class="pl">'+
+  '<li><b>Kept:</b> the bench stretch, open books and wall slides, with the same clips.</li>'+
+  '<li><b>Replaced:</b> the stretch where the other hand levers the racket to force the forearm back. It pushes the joint to its end range in the cocked position, which is where the lining of the socket and the front of the capsule take the strain, and outward rotation is the one thing serving shoulders usually already have. The face-down lift-off trains the same position with your own muscles, inside the range you control.</li>'+
+  '<li><b>Added:</b> the cross-body stretch for inward rotation; a slow shadow serve, so the range gets used; a foam roller and two hip drills in the long session.</li></ul></div>'));
+ var ev=el('<div class="card"><div class="exn">The evidence, graded</div><div class="meta">Read from abstracts and summaries, not full papers. Most participants were younger competitive players.</div></div>');
+ [["moderate","Serving shoulders have more outward and less inward rotation than the other side: a systematic review of 41 studies of tennis players.","https://pmc.ncbi.nlm.nih.gov/articles/PMC11531041","Sports Health, 2024"],
+  ["weak","An eight-week program of upper-back and shoulder mobility plus shoulder-girdle strength, four times a week, improved upper-back mobility and shoulder rotation in young competitive tennis players. One small study.","https://www.frontiersin.org/journals/sports-and-active-living/articles/10.3389/fspor.2023.1128075/full","Frontiers in Sports and Active Living, 2023"],
+  ["moderate","Cross-body and sleeper stretches increase inward rotation in overhead athletes who have lost it, including a randomized trial in tennis players. Whether you have lost any has not been measured.","https://pmc.ncbi.nlm.nih.gov/articles/PMC10241818","Scientific Reports, 2023"],
+  ["moderate","End-range outward rotation with the arm out to the side is a recognised way the top of the socket lining gets injured in overhead athletes; care focuses on inward rotation, the shoulder blade and the cuff. This is the reason for the replacement above.","https://pmc.ncbi.nlm.nih.gov/articles/PMC5894372","National Athletic Trainers' Association position statement, 2018"],
+  ["opinion","The slow shadow serve and the exact reps and holds are coaching judgment, not trial results.","",""]
+ ].forEach(function(e){ev.appendChild(el('<div class="ev"><span class="grade">'+e[0]+'</span>'+esc(e[1])+(e[2]?' <a target="_blank" rel="noopener" href="'+e[2]+'">'+esc(e[3])+' ›</a>':'')+'</div>'));});
+ a.appendChild(ev);
+ var ar=el('<div class="card"><div class="exn">Serving arm</div><div class="meta">Used to label the one-arm drills.</div><div class="pick"></div></div>');
+ ["right","left"].forEach(function(s){var b=el('<button class="chip'+(DB.arm===s?" on":"")+'">'+(s==="right"?"Right":"Left")+'</button>');b.onclick=function(){DB.arm=s;saveLocal();render();};ar.querySelector(".pick").appendChild(b);});
+ a.appendChild(ar);
+ var cl=el('<button class="btn ghost sm">Check all clips</button>');cl.onclick=function(){TAB="clips";render();try{window.scrollTo(0,0);}catch(e){}};a.appendChild(cl);
+ a.appendChild(el('<div class="mut">'+(EMBED?"Clips play inside the app.":"Opened inside Claude, clips open in YouTube: pages here cannot play another site's video.")+' Build '+esc(BUILD)+'.</div>'));
+ a.appendChild(el('<div class="warn">This is a mobility routine, not treatment. Shoulder pain that lingers after a session, or that shows up on the serve, goes to your doctor or physiotherapist before you carry on.</div>'));
+}
+function showClips(a){
+ var back=el('<button class="btn ghost sm">‹ Back to the guide</button>');back.onclick=function(){go("guide");};a.appendChild(back);
+ a.appendChild(el('<h2 class="scr">All clips</h2>'));
+ var ks=Object.keys(DRILLS).filter(function(k){return DRILLS[k].v;});
+ a.appendChild(el('<div class="mut">One clip per drill, '+ks.length+' in all. If one is wrong or dead, say so and it gets replaced.</div>'));
+ ks.forEach(function(k){var D=DRILLS[k],c=el('<div class="card"><div class="exn">'+esc(D.n)+'</div><div class="meta">'+esc(D.g)+' · '+(D.vs-(D.vt||0))+' s</div></div>');
+  if(EMBED)c.appendChild(ytBox(D));else c.appendChild(el('<a class="tool dwatch" style="margin-top:8px" target="_blank" rel="noopener" href="'+esc(ytUrl(D))+'">▶ Open in YouTube</a>'));
+  a.appendChild(c);});
+}
+function render(){
+ var a=document.getElementById("app");a.innerHTML="";
+ if(TAB==="drills")showDrills(a);else if(TAB==="log")showLog(a);else if(TAB==="guide")showGuide(a);else if(TAB==="clips")showClips(a);else showToday(a);
+ drawTabs();
+}
+loadLocal();render();dbInit();
+/* On the web the app keeps a copy of itself, so it still opens with no signal at the court. */
+if(EMBED&&"serviceWorker" in navigator){try{navigator.serviceWorker.register("sw.js").then(function(r){try{r.update();}catch(e){}}).catch(function(){});}catch(e){}}
+</script>
+</body>
+</html>
