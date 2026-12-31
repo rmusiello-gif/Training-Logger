@@ -6,12 +6,12 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#1F3864">
-<meta name="apple-mobile-web-app-title" content="Serve">
+<meta name="apple-mobile-web-app-title" content="Mobility">
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="icon" type="image/png" href="icon.png">
 <meta name="robots" content="noindex,nofollow,noarchive">
-<title>Serve Mobility</title>
-<meta name="claude:search" content="Serve Mobility is a phone-first daily mobility app for a deeper tennis racket drop. It holds three short routines (daily, pre-serve primer, long session) built from a library of upper-back, shoulder-blade and shoulder drills, each with steps, a line drawing and one video clip. A guided mode runs one drill per screen with paced reps, timed holds and beeps, and a log shows the daily streak. Dark navy layout with a bottom tab bar, like a workout or stretching timer.">
+<title>Daily Mobility</title>
+<meta name="claude:search" content="Daily Mobility is a phone-first daily mobility app: a full session for the hips, ankles, upper back and serving shoulder, a short gym-day version and a pre-serve primer, each with steps, drawings, clips, a guided timer and a streak log.">
 <style>
 /* Same look as the Training Logger (build 2026-12-14-n): colours, cards, buttons, routine list, guided layer. */
 :root{--navy:#1F3864;--blue:#2E75B6;--bg:#0f141b;--card:#1a212c;--card2:#222b39;--line:#2f3a4a;--txt:#e8edf4;--mut:#93a1b3;--gold:#e0a800;--good:#3ea76a;--bad:#e05a4a;}
@@ -123,13 +123,13 @@ body.mob-on{overflow:hidden;}
 </style>
 </head>
 <body>
-<header><div class="t">Serve Mobility</div><div class="s" id="hsub">A deeper racket drop, a few minutes a day</div></header>
+<header><div class="t">Daily Mobility</div><div class="s" id="hsub">Hips, ankles, upper back and serving shoulder</div></header>
 <div class="wrap" id="app"></div>
 <div class="tabbar" id="tabs"></div>
 
 <script>
 /* =========================================================
-   SERVE MOBILITY — build 2026-12-30-a
+   DAILY MOBILITY (was Serve Mobility until 2026-12-31; same address, same log)
    One file. Layout and behaviour follow the Training Logger's mobility routines
    (build 2026-12-14-n): a drill is written once in DRILLS and reused by every routine in
    ROUTINES; a routine can be read as a list or run guided, one drill per screen.
@@ -137,7 +137,7 @@ body.mob-on{overflow:hidden;}
    when the page is opened inside Claude, is also kept with the page so phone and
    computer show the same streak.
    ========================================================= */
-var BUILD="2026-12-30-b";
+var BUILD="2026-12-31-a";
 
 /* v = YouTube id of a single-drill clip, vs = its length in seconds, vt = seconds to skip. */
 var DRILLS={
@@ -195,6 +195,14 @@ var DRILLS={
       "Squeeze the glute on the kneeling side and lift your chest until the front of that thigh stretches. Hold and breathe normally."],
   feel:"The front of the hip and thigh of the back leg. Not the low back.",
   key:"Squeeze the back-leg glute. Ribs down, no arching.",v:"QiKl5UoiG5c",vs:32,vt:6},
+ knee_wall:{n:"Ankle rock to the wall",g:"knee-to-wall",why:"Ankle bend, for squats and for getting low on the sand",
+  st:["Face a wall with one foot about a hand-width back from it and the other foot behind you.", "Keep the front heel flat and push that knee forward over your toes until it touches the wall.", "Ease back and repeat. Then switch feet."],
+  feel:"A stretch low in the back of the front ankle and calf. The heel never lifts.",
+  key:"Heel stays down. Knee tracks over the middle toes.",v:"ElrpduJn92Y",vs:53,vt:8},
+ hip9090:{n:"Seated hip switches",g:"90/90 switches",why:"Hip rotation in both directions, for turning sideways and changing direction",
+  st:["Sit on the floor with your knees bent and your feet planted wider than your hips.", "Drop both knees to one side, so one shin lies in front of you and the other out to the side.", "Lift the knees back up and drop them to the other side. Sit as tall as you can; put your hands on the floor behind you if you need them."],
+  feel:"The outside of the front hip and the inside of the back hip.",
+  key:"Heels stay planted. Chest tall. Slow.",v:"f_7qIPxw6nE",vs:67},
  tspine_stand:{n:"Standing upper-back turns",g:"standing T-spine rotations",why:"Loosens the rotation for your swing, with no floor needed",
   st:["Stand with your feet shoulder-width apart and your arms crossed over your chest.",
       "Keep your hips facing forward and turn your chest to one side as far as it goes comfortably.",
@@ -217,13 +225,23 @@ var DRILLS={
 Object.keys(DRILLS).forEach(function(k){DRILLS[k].id=k;});
 
 var ROUTINES={
- daily:{t:"Daily five",when:"Every day · bench or chair, wall, racket or stick",
-  note:"The four highest-return drills plus one stretch for the serving shoulder. Before you serve or lift is ideal; any time of day counts.",
+ full:{t:"Full session",when:"Every day without the gym · on tennis days, earlier in the day, not right before you play",
+  note:"Runs from the floor up, so you only stand once. Sit up and take a few breaths before you do. Right before technique practice is ideal. You need a bench or chair, a wall, a pad, and a racket or stick.",
   steps:[
-   {d:"bench",r:8,pace:6,prep:12},
-   {d:"openbook",r:6,sides:2,pace:5,prep:8},
-   {d:"wall_slide",r:10,pace:5,prep:8},
    {d:"prone_lift",s:3,r:6,prep:10},
+   {d:"openbook",r:6,sides:2,pace:5,prep:8},
+   {d:"hip9090",r:10,alt:1,prep:8},
+   {d:"couch",s:45,sides:2,prep:12},
+   {d:"bench",r:8,pace:6,prep:12},
+   {d:"knee_wall",r:10,sides:2,pace:2.5,prep:12},
+   {d:"wall_slide",r:10,pace:5,prep:8},
+   {d:"xbody",s:30,sets:2,arm:1,prep:8}]},
+ gym:{t:"Gym-day version",when:"Friday and Sunday, or whichever days you lift · any time",
+  note:"Only the drills your gym warm-up does not already cover. The hips, ankles and upper-back rotation are in the Training Logger warm-up.",
+  steps:[
+   {d:"prone_lift",s:3,r:6,prep:10},
+   {d:"bench",r:8,pace:6,prep:12},
+   {d:"wall_slide",r:10,pace:5,prep:12},
    {d:"xbody",s:30,sets:2,arm:1,prep:8}]},
  primer:{t:"Pre-serve primer",when:"Courtside, standing · right before a basket of serves",
   note:"No floor work. The last drill is the one that matters most: half speed, loose arm.",
@@ -232,20 +250,11 @@ var ROUTINES={
    {d:"wall_slide",r:8,pace:5,prep:8},
    {d:"band_er",r:12,arm:1,prep:8},
    {d:"serve_drop",r:8,pace:6,prep:8}]},
- long:{t:"Long session",when:"Twice a week · adds a foam roller and the hips",
-  note:"Everything in the daily routine, plus the spine warm-up, the foam roller and the two hip drills that feed the leg drive.",
-  steps:[
-   {d:"cat_cow",r:8,pace:5},
-   {d:"roller_ext",r:8,pace:6,prep:10},
-   {d:"bench",r:8,pace:6,prep:12},
-   {d:"openbook",r:6,sides:2,pace:5,prep:8},
-   {d:"lunge_rot",r:5,sides:2,pace:4,prep:8},
-   {d:"couch",s:30,sides:2,prep:12},
-   {d:"wall_slide",r:10,pace:5,prep:8},
-   {d:"prone_lift",s:3,r:8,prep:10},
-   {d:"xbody",s:30,sets:2,arm:1,prep:8}]}
+ /* retired 2026-12-31: kept only so days already logged still count and keep their names */
+ daily:{t:"Daily five",steps:[]},
+ long:{t:"Long session",steps:[]}
 };
-var RORDER=["daily","primer","long"];
+var RORDER=["full","gym","primer"],LOGGED=RORDER.concat(["daily","long"]);
 
 /* ---------- helpers ---------- */
 function el(h){var d=document.createElement("div");d.innerHTML=h;return d.firstElementChild;}
@@ -259,12 +268,12 @@ var DOW=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"],MON=["Jan","Feb","Mar","Apr"
 function niceDay(k){var d=keyDate(k);return DOW[d.getDay()]+" "+d.getDate()+" "+MON[d.getMonth()];}
 
 /* ---------- the log ----------
-   DB.days["2026-12-30"] = {daily:ISO, primer:ISO, long:ISO, _off:ISO}
+   DB.days["2026-12-30"] = {full:ISO, gym:ISO, primer:ISO, _off:ISO} (before 2026-12-31: daily, long)
    A routine counts for the day when its stamp is later than _off (so "remove" survives a sync). */
 var LS="serve_mob_v1",DB={days:{},arm:"right"},SYNC="local",cdb=null;
 function loadLocal(){try{var r=localStorage.getItem(LS);if(r){var o=JSON.parse(r);if(o&&o.days)DB=o;if(!DB.arm)DB.arm="right";}}catch(e){}}
 function saveLocal(){try{localStorage.setItem(LS,JSON.stringify(DB));}catch(e){}}
-function dayDone(k){var r=DB.days[k];if(!r)return [];var off=r._off||"";return RORDER.filter(function(id){return r[id]&&r[id]>off;});}
+function dayDone(k){var r=DB.days[k];if(!r)return [];var off=r._off||"";return LOGGED.filter(function(id){return r[id]&&r[id]>off;});}
 function isDone(k){return dayDone(k).length>0;}
 function logToday(id){var k=dayKey(),r=DB.days[k]||(DB.days[k]={});r[id]=nowISO();saveLocal();dbPush(k);}
 function unlogDay(k){var r=DB.days[k]||(DB.days[k]={});r._off=nowISO();saveLocal();dbPush(k);}
@@ -322,7 +331,14 @@ var BENCH='<rect x="112" y="62" width="30" height="41" rx="3" fill="#2a3444" str
 var WALLB='<rect x="22" y="3" width="106" height="96" rx="4" fill="#202938" stroke="#2f3a4a" stroke-width="1.5"/>';
 var ROLL='<circle cx="62" cy="92" r="9" fill="#2a3444" stroke="#e0a800" stroke-width="2.5"/>';
 function ARW(d){return '<path d="'+d+'" stroke="#e0a800" stroke-width="2.5" fill="none" stroke-linecap="round" marker-end="url(#@A)"/>';}
+var WALL='<line x1="127" y1="6" x2="127" y2="103" stroke="#3d4a5d" stroke-width="5" stroke-linecap="round"/>';
 var FIGS={
+ knee_wall:{alt:"Standing in a split stance facing a wall; the front knee moves forward to touch the wall with the heel down",g:[
+  {pre:WALL,hd:[82,15],t:[[82,28],[80,62]],a1:[[82,30],[102,38],[123,34]],l1:[[80,62],[102,74],[100,100],[112,100]],l2:[[80,62],[66,82],[48,97],[58,100]]},
+  {pre:WALL,hd:[101,19],t:[[100,32],[96,66]],a1:[[100,34],[113,40],[123,34]],l1:[[96,66],[121,78],[100,100],[112,100]],l2:[[96,66],[76,82],[52,96],[62,100]],hi:{l1:1}}]},
+ hip9090:{cap:"seen from the front",alt:"Sitting on the floor with both knees dropped to one side, then switched to the other side",g:[
+  {hd:[75,22],sh:[[59,37],[91,37]],t:[[75,37],[75,72]],a1:[[59,37],[50,58],[44,84]],a2:[[91,37],[102,58],[110,84]],l1:[[70,76],[42,86],[86,97]],l2:[[80,76],[108,82],[126,68]],hi:{l1:1,l2:1}},
+  {hd:[75,22],sh:[[59,37],[91,37]],t:[[75,37],[75,72]],a1:[[91,37],[100,58],[106,84]],a2:[[59,37],[48,58],[40,84]],l1:[[80,76],[108,86],[64,97]],l2:[[70,76],[42,82],[24,68]],hi:{l1:1,l2:1}}],noarrow:false,ay:60},
  bench:{alt:"Kneeling with both elbows on a bench, then sitting the hips back so the chest sinks toward the floor",ay:40,g:[
   {pre:BENCH,hd:[102,68],hr:7,t:[[54,66],[92,58]],a1:[[92,58],[116,60],[112,40]],l1:[[54,66],[54,100],[24,100]],x:'<circle cx="112" cy="38" r="3.5" fill="#e0a800"/>'},
   {pre:BENCH,hd:[100,84],hr:7,tp:"M40 78Q68 68 90 74",a1:[[90,74],[116,60],[110,42]],l1:[[40,78],[56,100],[24,100]],hi:{t:1},x:'<circle cx="110" cy="40" r="3.5" fill="#e0a800"/>'+ARW("M72 48L72 62")+ARW("M50 62L36 68")}]},
@@ -424,7 +440,7 @@ function drillBody(D){
 }
 function mobList(rid){
  var RT=ROUTINES[rid],w=el('<div class="rt"></div>');
- var gb=el('<button class="btn '+(rid==="daily"?"gold":"")+' sm rtgo">▶ Start guided routine</button>');
+ var gb=el('<button class="btn '+(rid==="full"?"gold":"")+' sm rtgo">▶ Start guided routine</button>');
  gb.onclick=function(){mobOpen(rid);};w.appendChild(gb);
  w.appendChild(el('<div class="meta">One drill per screen, timed and counted for you. Or tap any drill below to see what it is and watch it.</div>'));
  RT.steps.forEach(function(st,i){
@@ -595,14 +611,14 @@ function weekRow(){
 function showToday(a){
  var k=dayKey(),done=dayDone(k),n=streak();
  var head=done.length?"Done today":"Not done yet today";
- var sub=done.length?done.map(function(id){return ROUTINES[id].t;}).join(" + "):"The daily five takes about "+Math.max(1,Math.round(mobSecs(ROUTINES.daily)/60))+" minutes.";
+ var sub=done.length?done.map(function(id){return ROUTINES[id].t;}).join(" + "):"Full session: about "+Math.max(1,Math.round(mobSecs(ROUTINES.full)/60))+" minutes. Gym day: about "+Math.max(1,Math.round(mobSecs(ROUTINES.gym)/60))+".";
  a.appendChild(el('<div class="upnext"><div class="k">'+esc(niceDay(k))+' · streak '+n+(n===1?" day":" days")+'</div><div class="d">'+esc(head)+'</div><div class="m">'+esc(sub)+'</div></div>'));
  a.appendChild(weekRow());
  RORDER.forEach(function(rid){
   var RT=ROUTINES[rid],c=el('<div class="card"><div class="exn">'+esc(RT.t)+(done.indexOf(rid)>=0?' <span style="color:var(--good)">✓</span>':'')+'</div><div class="tgt">'+esc(mobSummary(RT))+'</div><div class="meta">'+esc(RT.when)+'</div><div class="meta">'+esc(RT.note)+'</div></div>');
   c.appendChild(mobList(rid));a.appendChild(c);
  });
- a.appendChild(el('<div class="warn"><b>The one rule.</b> A stretch in the upper back, the armpit side or the chest is right. A sharp pinch at the top or front of the shoulder is not: back off or skip that drill. Forcing past a block does not build range.</div>'));
+ a.appendChild(el('<div class="warn"><b>The one rule.</b> A stretch is right. A sharp pinch at the top or front of the shoulder is not: back off or skip that drill. Forcing past a block does not build range.</div>'));
 }
 function showDrills(a){
  a.appendChild(el('<h2 class="scr">All drills</h2>'));
@@ -611,7 +627,7 @@ function showDrills(a){
  Object.keys(DRILLS).forEach(function(k,i){
   var D=DRILLS[k],key="lib:"+k;
   var used=RORDER.filter(function(r){return ROUTINES[r].steps.some(function(s){return s.d===k;});}).map(function(r){return ROUTINES[r].t;}).join(", ");
-  var row=el('<div class="drow"'+(i===0?' style="border-top:0"':'')+'><div class="dname">'+esc(D.n)+'<div class="meta" style="font-weight:400">'+esc(used)+'</div></div><div class="dchev">›</div></div>'),slot=el('<div></div>');
+  var row=el('<div class="drow"'+(i===0?' style="border-top:0"':'')+'><div class="dname">'+esc(D.n)+'<div class="meta" style="font-weight:400">'+esc(used||"Extra: not in a routine")+'</div></div><div class="dchev">›</div></div>'),slot=el('<div></div>');
   function setOpen(open){slot.innerHTML="";row.classList.toggle("on",open);if(open)slot.appendChild(drillBody(D));MOBOPEN[key]=open;}
   row.onclick=function(){setOpen(!row.classList.contains("on"));};
   c.appendChild(row);c.appendChild(slot);if(MOBOPEN[key])setOpen(true);
@@ -627,7 +643,7 @@ function showLog(a){
  var mon=addDays(today,-((today.getDay()+6)%7)-28);
  for(var i=0;i<35;i++){var d=addDays(mon,i),k=dayKey(d);g.appendChild(el('<div class="c'+(isDone(k)?" ok":"")+(k===tk?" now":"")+(k>tk?" fut":"")+'">'+d.getDate()+'</div>'));}
  c.appendChild(g);a.appendChild(c);
- if(!isDone(tk)){var mk=el('<button class="btn ghost sm">I did the daily five without the timer: log today</button>');mk.onclick=function(){logToday("daily");render();};a.appendChild(mk);}
+ if(!isDone(tk))[["full","full session"],["gym","gym-day version"]].forEach(function(x){var mk=el('<button class="btn ghost sm">I did the '+x[1]+' without the timer: log today</button>');mk.onclick=function(){logToday(x[0]);render();};a.appendChild(mk);});
  var keys=Object.keys(DB.days).filter(isDone).sort().reverse();
  var l=el('<div class="card"><div class="exn">Days logged</div></div>');
  if(!keys.length)l.appendChild(el('<div class="mut" style="margin-top:6px">Nothing yet. Finish a guided routine and it appears here.</div>'));
@@ -641,23 +657,25 @@ function showLog(a){
 }
 function showGuide(a){
  a.appendChild(el('<h2 class="scr">Guide</h2>'));
- a.appendChild(el('<div class="card"><div class="exn">What a deep racket drop is made of</div><ul class="pl">'+
+ a.appendChild(el('<div class="card"><div class="exn">What the serve half is for: a deep racket drop</div><ul class="pl">'+
   '<li><b>Upper-back arch.</b> The chest lifts toward the sky. If the upper back is stiff, the shoulder joint has to supply all the range.</li>'+
   '<li><b>Shoulder blades that tip back</b>, with loose lats and chest letting them.</li>'+
   '<li><b>Shoulder layback</b> (outward rotation). Tennis players usually have more of this than they need on the serving side, and less inward rotation.</li>'+
   '<li><b>A loose arm and leg drive.</b> The racket is not pulled down. The legs push, the chest lifts, and the racket falls like the end of a whip.</li></ul></div>'));
  a.appendChild(el('<div class="card"><div class="exn">How to use it</div><ul class="pl">'+
-  '<li><b>Daily five</b> every day, about five minutes. Little and often beats one long session.</li>'+
-  '<li><b>Pre-serve primer</b> courtside before a basket of serves.</li>'+
-  '<li><b>Long session</b> twice a week, in place of the daily five that day.</li>'+
+  '<li><b>Full session</b> on every day without the gym. For flexibility, the total minutes in the week are what count, not the number of sessions. Daily is there to build the habit, so a missed day costs little.</li>'+
+  '<li><b>Pre-serve primer</b> courtside before a basket of serves. Before a match, keep the pre-tennis primer in the Training Logger.</li>'+
+  '<li><b>Gym-day version</b> when you lift: the gym warm-up covers the rest.</li>'+
   '<li>Holds stay mild, 3 or 4 out of 10. Reps are slow, with a breath out at the end of the range.</li>'+
   '<li>Expect to feel the difference in the drills within two to three weeks, and in the serve a little later. Nobody has measured how long it takes for you.</li></ul></div>'));
  a.appendChild(el('<div class="card"><div class="exn">What changed from the original list</div><ul class="pl">'+
   '<li><b>Kept:</b> the bench stretch, open books and wall slides, with the same clips.</li>'+
   '<li><b>Replaced:</b> the stretch where the other hand levers the racket to force the forearm back. It pushes the joint to its end range in the cocked position, which is where the lining of the socket and the front of the capsule take the strain, and outward rotation is the one thing serving shoulders usually already have. The face-down lift-off trains the same position with your own muscles, inside the range you control.</li>'+
-  '<li><b>Added:</b> the cross-body stretch for inward rotation; a slow shadow serve, so the range gets used; a foam roller and two hip drills in the long session.</li></ul></div>'));
- var ev=el('<div class="card"><div class="exn">The evidence, graded</div><div class="meta">Read from abstracts and summaries, not full papers. Most participants were younger competitive players.</div></div>');
- [["moderate","Serving shoulders have more outward and less inward rotation than the other side: a systematic review of 41 studies of tennis players.","https://pmc.ncbi.nlm.nih.gov/articles/PMC11531041","Sports Health, 2024"],
+  '<li><b>Added:</b> the cross-body stretch for inward rotation, and a slow shadow serve, so the range gets used.</li><li><b>31 Dec 2026:</b> hip rotation, the front of the hips and the ankles joined the daily session, because two gym days a week no longer cover them. The twice-weekly long session is retired. Its extra drills stay in the Drills tab.</li></ul></div>'));
+ var ev=el('<div class="card"><div class="exn">The evidence, graded</div><div class="meta">Read from abstracts and summaries, not full papers. Most participants were younger than you.</div></div>');
+ [["moderate","Weekly stretching time drives flexibility gains, peaking near 10 minutes per muscle a week. How many sessions it is split into made no difference: a meta-analysis of 189 studies.","https://pubmed.ncbi.nlm.nih.gov/39614059/","Sports Medicine, 2024"],
+  ["moderate","Strength training improves range of motion about as much as stretching, which is why the hamstrings, quads and inner thighs are left to your leg days: a meta-analysis of 55 studies.","https://link.springer.com/article/10.1007/s40279-022-01804-x","Sports Medicine, 2023"],
+  ["moderate","Serving shoulders have more outward and less inward rotation than the other side: a systematic review of 41 studies of tennis players.","https://pmc.ncbi.nlm.nih.gov/articles/PMC11531041","Sports Health, 2024"],
   ["weak","An eight-week program of upper-back and shoulder mobility plus shoulder-girdle strength, four times a week, improved upper-back mobility and shoulder rotation in young competitive tennis players. One small study.","https://www.frontiersin.org/journals/sports-and-active-living/articles/10.3389/fspor.2023.1128075/full","Frontiers in Sports and Active Living, 2023"],
   ["moderate","Cross-body and sleeper stretches increase inward rotation in overhead athletes who have lost it, including a randomized trial in tennis players. Whether you have lost any has not been measured.","https://pmc.ncbi.nlm.nih.gov/articles/PMC10241818","Scientific Reports, 2023"],
   ["moderate","End-range outward rotation with the arm out to the side is a recognised way the top of the socket lining gets injured in overhead athletes; care focuses on inward rotation, the shoulder blade and the cuff. This is the reason for the replacement above.","https://pmc.ncbi.nlm.nih.gov/articles/PMC5894372","National Athletic Trainers' Association position statement, 2018"],

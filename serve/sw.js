@@ -1,4 +1,4 @@
-/* Serve Mobility — network first, cache as fallback (same approach as the Training Logger).
+/* Daily Mobility — network first, cache as fallback (same approach as the Training Logger).
    Online it always loads the live build. If the network fails, or has not answered within
    WAIT ms, it opens the last copy it saw. Your log lives on the phone and is never touched here. */
 var C="serve-v1", WAIT=4000;
