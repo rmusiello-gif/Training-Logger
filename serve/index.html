@@ -119,6 +119,31 @@ body.mob-on{overflow:hidden;}
 .mb.pri{background:var(--blue);border-color:var(--blue);color:#fff;}
 .mb.on{background:var(--blue);border-color:var(--blue);color:#fff;}
 .mdone{text-align:center;padding:40px 0 16px;}
+.dtick{flex:0 0 44px;height:44px;margin:-6px 0 -6px -6px;background:none;border:0;padding:0;display:flex;align-items:center;justify-content:center;cursor:pointer;}
+.dtick i{width:27px;height:27px;border-radius:50%;border:2px solid #5b6b80;display:flex;align-items:center;justify-content:center;font:800 15px/1 -apple-system,Arial,sans-serif;color:transparent;}
+.dtick.ok i{background:var(--good);border-color:var(--good);color:#fff;}
+.dtick:disabled{opacity:.35;cursor:default;}
+.drow.done .dname{color:var(--mut);text-decoration:line-through;text-decoration-color:#4b596c;}
+.dnav{display:flex;align-items:center;gap:8px;margin:2px 0 10px;}
+.dnav .sq{flex:0 0 46px;height:46px;border-radius:12px;background:var(--card);border:1px solid var(--line);color:var(--txt);font-size:22px;font-weight:700;font-family:inherit;cursor:pointer;}
+.dnav .mid{flex:1;text-align:center;font-size:17px;font-weight:800;line-height:1.25;}
+.dnav .mid small{display:block;font-size:12px;font-weight:600;color:var(--mut);}
+.wkrow button{flex:1;min-width:0;text-align:center;padding:7px 1px 8px;border-radius:10px;background:var(--card);border:1px solid var(--line);font-size:16px;font-weight:800;color:var(--txt);font-family:inherit;cursor:pointer;line-height:1.25;}
+.wkrow button small{color:var(--mut);margin:0;}
+.wkrow button .st{display:block;font-size:11px;font-weight:700;color:var(--mut);height:14px;}
+.wkrow button.ok{background:rgba(62,167,106,.18);border-color:var(--good);}
+.wkrow button.ok .st{color:#8fdcae;}
+.wkrow button.now small{color:var(--gold);}
+.wkrow button.sel{outline:2px solid #6fb0ee;outline-offset:1px;}
+.cal button.c{font-family:inherit;padding:0;cursor:pointer;flex-direction:column;line-height:1.15;color:var(--txt);}
+.cal button.c small{font-size:9.5px;font-weight:600;color:var(--mut);}
+.cal button.c.part{border-color:var(--good);}
+.cal button.c.sel{outline:2px solid #6fb0ee;outline-offset:1px;}
+.mdots{display:flex;gap:5px;margin-top:12px;}
+.mdots div{flex:1;height:7px;border-radius:4px;background:var(--card2);}
+.mdots div.ok{background:var(--good);}
+.mdots div.cur{box-shadow:0 0 0 2px var(--blue);}
+.mb.good{background:var(--good);border-color:var(--good);color:#fff;font-size:18px;padding:18px 6px;}
 .mcheck{font-size:64px;color:var(--good);font-weight:800;line-height:1;}
 </style>
 </head>
@@ -137,7 +162,7 @@ body.mob-on{overflow:hidden;}
    when the page is opened inside Claude, is also kept with the page so phone and
    computer show the same streak.
    ========================================================= */
-var BUILD="2026-12-31-a";
+var BUILD="2026-12-31-b";
 
 /* v = YouTube id of a single-drill clip, vs = its length in seconds, vt = seconds to skip. */
 var DRILLS={
@@ -268,15 +293,46 @@ var DOW=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"],MON=["Jan","Feb","Mar","Apr"
 function niceDay(k){var d=keyDate(k);return DOW[d.getDay()]+" "+d.getDate()+" "+MON[d.getMonth()];}
 
 /* ---------- the log ----------
-   DB.days["2026-12-30"] = {full:ISO, gym:ISO, primer:ISO, _off:ISO} (before 2026-12-31: daily, long)
-   A routine counts for the day when its stamp is later than _off (so "remove" survives a sync). */
+   DB.days["2026-12-31"] = {full:ISO, "full:bench":ISO, "x:full:bench":ISO, _type:"ISO|gym", _off:ISO}
+   "routine:drill" ticks one drill and "x:routine:drill" unticks it; the later stamp wins, so ticks survive a sync.
+   A bare routine stamp means the whole routine was completed. It is written when the last drill is ticked, so old
+   days still count if the drills in a routine change later. Before build 2026-12-31-b only bare stamps existed.
+   _type is the kind of day when he changed it from the weekly default (WEEKPLAN). */
 var LS="serve_mob_v1",DB={days:{},arm:"right"},SYNC="local",cdb=null;
 function loadLocal(){try{var r=localStorage.getItem(LS);if(r){var o=JSON.parse(r);if(o&&o.days)DB=o;if(!DB.arm)DB.arm="right";}}catch(e){}}
 function saveLocal(){try{localStorage.setItem(LS,JSON.stringify(DB));}catch(e){}}
-function dayDone(k){var r=DB.days[k];if(!r)return [];var off=r._off||"";return LOGGED.filter(function(id){return r[id]&&r[id]>off;});}
-function isDone(k){return dayDone(k).length>0;}
-function logToday(id){var k=dayKey(),r=DB.days[k]||(DB.days[k]={});r[id]=nowISO();saveLocal();dbPush(k);}
-function unlogDay(k){var r=DB.days[k]||(DB.days[k]={});r._off=nowISO();saveLocal();dbPush(k);}
+function drillDone(k,rid,d){
+ var r=DB.days[k];if(!r)return false;
+ var a=r[rid]||"",b=r[rid+":"+d]||"",on=a>b?a:b,o=r._off||"",x=r["x:"+rid+":"+d]||"";
+ return !!on&&on>o&&on>x;
+}
+function doneCount(k,rid){return ROUTINES[rid].steps.filter(function(st){return drillDone(k,rid,st.d);}).length;}
+function routineDone(k,rid){
+ var r=DB.days[k];if(!r)return false;
+ var st=ROUTINES[rid].steps;
+ if(!st.length)return !!r[rid]&&r[rid]>(r._off||"");
+ if(st.every(function(x){return drillDone(k,rid,x.d);}))return true;
+ /* finished under an earlier version of the routine: counts unless a drill was unticked since */
+ var on=r[rid]||"";
+ return !!on&&on>(r._off||"")&&!Object.keys(r).some(function(f){return f.indexOf("x:"+rid+":")===0&&r[f]>=on;});
+}
+function dayDone(k){return LOGGED.filter(function(rid){return routineDone(k,rid);});}
+function stampAfter(k){var r=DB.days[k]||{},m=nowISO();Object.keys(r).forEach(function(f){var v=String(r[f]).slice(0,24);if(v>=m)m=new Date(Date.parse(v)+1).toISOString();});return m;}
+function tickDrill(k,rid,d,on){
+ var r=DB.days[k]||(DB.days[k]={}),t=stampAfter(k);
+ r[(on?"":"x:")+rid+":"+d]=t;
+ if(on&&ROUTINES[rid].steps.every(function(x){return drillDone(k,rid,x.d);}))r[rid]=stampAfter(k);
+ saveLocal();dbPush(k);
+}
+function tickAll(k,rid){var r=DB.days[k]||(DB.days[k]={});r[rid]=stampAfter(k);saveLocal();dbPush(k);}
+/* the week: Monday and Wednesday beach tennis, Friday and Sunday gym */
+var WEEKPLAN=["gym","tennis","rest","tennis","rest","gym","rest"];
+var DAYTYPES={gym:{t:"Gym day",s:"Gym",r:"gym"},tennis:{t:"Beach tennis day",s:"Tennis",r:"full"},rest:{t:"No gym, no match",s:"Other",r:"full"}};
+function dayType(k){var r=DB.days[k],v=r&&r._type?r._type.split("|")[1]:"";return DAYTYPES[v]?v:WEEKPLAN[keyDate(k).getDay()];}
+function setDayType(k,v){var r=DB.days[k]||(DB.days[k]={});r._type=stampAfter(k)+"|"+v;saveLocal();dbPush(k);}
+function planned(k){return DAYTYPES[dayType(k)].r;}
+function isDone(k){return dayDone(k).some(function(rid){return rid!=="primer";});}
+function unlogDay(k){var r=DB.days[k]||(DB.days[k]={});r._off=stampAfter(k);saveLocal();dbPush(k);}
 function streak(){var d=new Date(),n=0;if(!isDone(dayKey(d)))d=addDays(d,-1);while(isDone(dayKey(d))){n++;d=addDays(d,-1);}return n;}
 function totalDays(){return Object.keys(DB.days).filter(isDone).length;}
 function mergeDay(k,rem){var loc=DB.days[k]||(DB.days[k]={}),ch=false;Object.keys(rem||{}).forEach(function(f){if(typeof rem[f]==="string"&&(!loc[f]||rem[f]>loc[f])){loc[f]=rem[f];ch=true;}});return ch;}
@@ -438,22 +494,25 @@ function drillBody(D){
  b.appendChild(w);b.appendChild(slot);
  return b;
 }
-function mobList(rid){
- var RT=ROUTINES[rid],w=el('<div class="rt"></div>');
- var gb=el('<button class="btn '+(rid==="full"?"gold":"")+' sm rtgo">▶ Start guided routine</button>');
- gb.onclick=function(){mobOpen(rid);};w.appendChild(gb);
- w.appendChild(el('<div class="meta">One drill per screen, timed and counted for you. Or tap any drill below to see what it is and watch it.</div>'));
+function mobList(rid,k){
+ var RT=ROUTINES[rid],w=el('<div class="rt"></div>'),T=dayKey(),n=doneCount(k,rid),N=RT.steps.length;
+ if(k===T){
+  var gb=el('<button class="btn '+(rid===planned(k)&&n<N?"gold":"")+' sm rtgo">'+(n===0?"▶ Start guided routine":n<N?"▶ Continue · "+(N-n)+" left":"▶ Do it again")+'</button>');
+  gb.onclick=function(){mobOpen(rid);};w.appendChild(gb);
+ }
+ w.appendChild(el('<div class="meta">'+(k>T?"Coming up. You can tick these off on the day. Tap a drill to see how to do it.":"Tap the circle when an exercise is done. Tap its name to see how to do it.")+'</div>'));
  RT.steps.forEach(function(st,i){
-  var D=DRILLS[st.d],key=rid+":"+i;
-  var row=el('<div class="drow"><div class="dn">'+(i+1)+'</div><div class="dname">'+esc(D.n)+'</div><div class="ddose">'+esc(mobDose(st))+'</div><div class="dchev">›</div></div>');
+  var D=DRILLS[st.d],key=rid+":"+i,ok=drillDone(k,rid,st.d);
+  var row=el('<div class="drow'+(ok?" done":"")+'"><button class="dtick'+(ok?" ok":"")+'" aria-pressed="'+ok+'" aria-label="'+(ok?"Completed: ":"Mark complete: ")+esc(D.n)+'"'+(k>T?" disabled":"")+'><i>✓</i></button><div class="dname">'+esc(D.n)+'</div><div class="ddose">'+esc(mobDose(st))+'</div><div class="dchev">›</div></div>');
   var slot=el('<div></div>');
   function setOpen(open){slot.innerHTML="";row.classList.toggle("on",open);if(open)slot.appendChild(drillBody(D));MOBOPEN[key]=open;}
   row.onclick=function(){setOpen(!row.classList.contains("on"));};
+  row.querySelector(".dtick").onclick=function(e){e.stopPropagation();if(k>dayKey())return;tickDrill(k,rid,st.d,!ok);render();};
   w.appendChild(row);w.appendChild(slot);if(MOBOPEN[key])setOpen(true);
  });
+ if(k<=T&&n<N){var al=el('<button class="btn ghost sm">Mark all '+N+' complete</button>');al.onclick=function(){tickAll(k,rid);render();};w.appendChild(al);}
  return w;
 }
-
 /* ---------- GUIDED ROUTINE ----------
    Runs against the clock (Date.now), so a locked phone cannot stall it.
    Reps are paced for you; holds count down. Pause, Back and Next are always there. */
@@ -477,10 +536,12 @@ function mobLock(on){
 function mobOpen(rid){
  tUnlock();
  var RT=ROUTINES[rid];
- mob={rid:rid,RT:RT,segs:mobSegs(RT),i:0,phase:"ready",end:0,left:0,paused:false,count:0,clip:false,steps:false,armed:false};
+ mob={rid:rid,k:dayKey(),RT:RT,segs:mobSegs(RT),i:0,phase:"ready",end:0,left:0,paused:false,count:0,clip:false,steps:false,armed:false};
  var o=document.getElementById("mob");
  if(!o){o=document.createElement("div");o.id="mob";document.body.appendChild(o);}
  o.className="on";document.body.classList.add("mob-on");
+ var n=doneCount(mob.k,rid);
+ if(n>0&&n<RT.steps.length)mob.i=mobFirstOpen(0);   /* pick up at the first exercise not done yet */
  mobLock(true);mobEnter();
  clearInterval(mobInt);mobInt=setInterval(mobTick,200);
 }
@@ -492,26 +553,50 @@ function mobClose(){
 }
 function mobEnter(){var g=mob.segs[mob.i];mob.phase="ready";mob.paused=false;mob.count=0;mob.clip=false;mob.armed=false;mob.end=Date.now()+g.prep*1000;mobDraw();}
 function mobRun(){var g=mob.segs[mob.i];mob.phase="run";mob.count=0;mob.end=Date.now()+(g.kind==="reps"?g.pace:g.sec)*1000;mobSnd("go");mobDraw();}
+/* first segment of the first exercise still open, from exercise number si on, then from the top; -1 when none is open */
+function mobFirstOpen(si){
+ var st=mob.RT.steps,N=st.length;
+ for(var q=0;q<N;q++){var j=(si+q)%N;if(!drillDone(mob.k,mob.rid,st[j].d))for(var i=0;i<mob.segs.length;i++)if(mob.segs[i].si===j)return i;}
+ return -1;
+}
+function mobLast(){return mob.i>=mob.segs.length-1||mob.segs[mob.i+1].si!==mob.segs[mob.i].si;}
+/* a side or a set ends: go straight to the next one. The exercise ends: wait for him to mark it complete. */
 function mobNext(auto){
  if(!mob)return;
- if(mob.i>=mob.segs.length-1){mobDone();return;}
+ if(mobLast()){mob.phase="check";mob.paused=false;mobSnd("end");mobDraw();return;}
  mob.i++;if(auto)mobSnd("end");mobEnter();
 }
+function mobComplete(){
+ if(!mob||mob.phase==="done")return;
+ var si=mob.segs[mob.i].si;
+ tickDrill(mob.k,mob.rid,mob.segs[mob.i].d,true);
+ mobAfter(si);
+}
+function mobSkip(){
+ if(!mob)return;var si=mob.segs[mob.i].si;
+ mobAfter(si);
+}
+/* on to the next exercise still open; past the last one, the end screen lists whatever was skipped */
+function mobAfter(si){
+ for(var j=si+1;j<mob.RT.steps.length;j++)if(!drillDone(mob.k,mob.rid,mob.RT.steps[j].d)){mobGoDrill(j);return;}
+ mobDone();
+}
+function mobGoDrill(si){for(var i=0;i<mob.segs.length;i++)if(mob.segs[i].si===si){mob.i=i;break;}mobEnter();}
 function mobPrev(){
  if(!mob)return;
- if(mob.phase==="done"){mob.i=mob.segs.length-1;mobEnter();return;}
+ if(mob.phase==="check"){mobGoDrill(mob.segs[mob.i].si);return;}
  if(mob.phase==="ready"&&mob.i>0)mob.i--;
  mobEnter();
 }
 function mobPause(){
- if(!mob||mob.phase==="done")return;
+ if(!mob||mob.phase==="done"||mob.phase==="check")return;
  if(mob.paused){mob.paused=false;mob.end=Date.now()+mob.left;}
  else{mob.paused=true;mob.left=Math.max(0,mob.end-Date.now());}
  mobDraw();
 }
-function mobDone(){mob.phase="done";logToday(mob.rid);mobSnd("done");mobDraw();}
+function mobDone(){mob.phase="done";mobSnd("done");mobDraw();}
 function mobTick(){
- if(!mob||mob.paused||mob.phase==="done")return;
+ if(!mob||mob.paused||mob.phase==="done"||mob.phase==="check")return;
  var g=mob.segs[mob.i],now=Date.now();
  if(mob.phase==="ready"){if(now>=mob.end)mobRun();else mobPaint();return;}
  if(mob.phase==="gap"){if(now>=mob.end){mob.phase="run";mob.end=now+g.sec*1000;mobSnd("go");mobDraw();}else mobPaint();return;}
@@ -542,6 +627,7 @@ function mobPaint(){
  var big=document.getElementById("mbig"),sub=document.getElementById("msub"),lf=document.getElementById("mleft");
  if(!big)return;
  var g=mob.segs[mob.i],left=Math.max(0,(mob.paused?mob.left:(mob.end-Date.now()))/1000);
+ if(mob.phase==="check"){big.textContent="✓";sub.textContent="Mark it complete to move on";if(lf)lf.textContent="";return;}
  if(mob.phase==="ready"){big.textContent=String(Math.max(1,Math.ceil(left)));sub.textContent="Get into position";}
  else if(mob.phase==="gap"){big.textContent="Rest";sub.textContent="Next hold: "+(mob.count+1)+" of "+g.n;}
  else if(g.kind==="reps"){big.textContent=Math.min(g.n,mob.count+1)+" / "+g.n;sub.textContent="reps · follow the count";}
@@ -556,36 +642,41 @@ function mobDraw(){
  var top=el('<div class="mtop"><button class="mx'+(mob.armed?" arm":"")+'">'+(mob.armed?"Tap again to stop":"✕ Close")+'</button><div class="mtitle">'+esc(mob.RT.t)+'</div><button class="msnd">'+(mobMuted()?"Sound off":"Sound on")+'</button></div>');
  top.querySelector(".mx").onclick=function(){
   /* the page cannot show a confirm box inside Claude, so stopping mid-routine takes two taps */
-  if(mob.phase!=="done"&&mob.i>0&&!mob.armed){mob.armed=true;mobDraw();return;}
+  if(mob.phase!=="done"&&mob.i>0&&!mob.armed&&mob.phase!=="check"){mob.armed=true;mobDraw();return;}
   mobClose();
  };
  top.querySelector(".msnd").onclick=function(){try{localStorage.setItem("serve_mob_mute",mobMuted()?"0":"1");}catch(e){}this.textContent=mobMuted()?"Sound off":"Sound on";};
  w.appendChild(top);
  if(mob.phase==="done"){
   o.className="on";
-  var n=streak();
-  w.appendChild(el('<div class="mdone"><div class="mcheck">✓</div><div class="mname">Routine complete</div><div class="mwhy">Logged for today. '+(n>1?n+" days in a row.":"Day one of the streak.")+'</div></div>'));
-  var bk=el('<button class="btn gold">Done</button>');bk.onclick=mobClose;w.appendChild(bk);
-  var ag=el('<button class="btn ghost sm">Go back to the last drill</button>');ag.onclick=mobPrev;w.appendChild(ag);
+  var n=streak(),open=mob.RT.steps.filter(function(st){return !drillDone(mob.k,mob.rid,st.d);}),tot=mob.RT.steps.length;
+  if(!open.length)w.appendChild(el('<div class="mdone"><div class="mcheck">✓</div><div class="mname">All '+tot+' complete</div><div class="mwhy">Logged for '+esc(niceDay(mob.k))+'. '+(n>1?n+" days in a row.":"Day one of the streak.")+'</div></div>'));
+  else{
+   w.appendChild(el('<div class="mdone"><div class="mname">'+(tot-open.length)+' of '+tot+' complete</div><div class="mwhy">Still open. Do them now or come back later today; what you finished is saved.</div></div>'));
+   open.forEach(function(st){var b=el('<button class="btn ghost sm">'+esc(DRILLS[st.d].n)+' ›</button>');b.onclick=function(){mobGoDrill(mob.RT.steps.indexOf(st));};w.appendChild(b);});
+  }
+  var bk=el('<button class="btn gold">'+(open.length?"Finish for now":"Done")+'</button>');bk.onclick=mobClose;w.appendChild(bk);
   return;
  }
  var g=mob.segs[mob.i],D=DRILLS[g.d],N=mob.RT.steps.length;
- o.className="on "+(mob.phase==="ready"?"ready":"run");
- w.appendChild(el('<div class="mbar"><div style="width:'+Math.round(100*mob.i/mob.segs.length)+'%"></div></div>'));
- w.appendChild(el('<div class="mmeta"><span>Drill '+(g.si+1)+' of '+N+'</span><span id="mleft"></span></div>'));
+ o.className="on "+(mob.phase==="ready"?"ready":"run");var chk=mob.phase==="check",was=drillDone(mob.k,mob.rid,g.d);
+ w.appendChild(el('<div class="mdots">'+mob.RT.steps.map(function(st,j){return '<div class="'+(drillDone(mob.k,mob.rid,st.d)?"ok":"")+(j===g.si?" cur":"")+'"></div>';}).join("")+'</div>'));
+ w.appendChild(el('<div class="mmeta"><span>Exercise '+(g.si+1)+' of '+N+(was?' · completed ✓':'')+'</span><span id="mleft"></span></div>'));
  w.appendChild(el('<div class="mname">'+esc(D.n)+'</div>'));
  w.appendChild(el('<div class="mwhy">'+esc(D.why)+'</div>'));
  if(FIGS[D.id])w.appendChild(el('<div class="mfig">'+figSVG(D.id)+'</div>'));
- w.appendChild(el('<div class="mlab">'+esc(g.lab||" ")+'</div>'));
+ w.appendChild(el('<div class="mlab">'+esc(chk?"Finished?":(g.lab||" "))+'</div>'));
  w.appendChild(el('<div class="mbig" id="mbig"></div>'));
  w.appendChild(el('<div class="msub" id="msub"></div>'));
  w.appendChild(el('<div class="mkey">'+esc(D.key)+'</div>'));
- var r1=el('<div class="mrow"><button class="mb" id="mprev">‹ Back</button><button class="mb" id="mpause">'+(mob.paused?"Resume":"Pause")+'</button><button class="mb pri" id="mnext">'+(mob.i>=mob.segs.length-1?"Finish":"Next ›")+'</button></div>');
- r1.querySelector("#mprev").onclick=mobPrev;r1.querySelector("#mpause").onclick=mobPause;r1.querySelector("#mnext").onclick=function(){mobNext(false);};
+ var r0=el('<div class="mrow"><button class="mb good" id="mok">✓ Mark complete</button></div>');
+ r0.querySelector("#mok").onclick=mobComplete;w.appendChild(r0);
+ var r1=el('<div class="mrow"><button class="mb" id="mprev">'+(chk?"↺ Repeat":"‹ Back")+'</button>'+(chk?'':'<button class="mb" id="mpause">'+(mob.paused?"Resume":"Pause")+'</button>')+'<button class="mb" id="mskip">Skip ›</button></div>');
+ r1.querySelector("#mprev").onclick=mobPrev;if(!chk)r1.querySelector("#mpause").onclick=mobPause;r1.querySelector("#mskip").onclick=mobSkip;
  w.appendChild(r1);
  var r2=el('<div class="mrow"></div>');
- if(D.v&&EMBED){var cb=el('<button class="mb'+(mob.clip?" on":"")+'">▶ Watch this drill</button>');cb.onclick=function(){mob.clip=!mob.clip;if(mob.clip&&!mob.paused){mob.paused=true;mob.left=Math.max(0,mob.end-Date.now());}mobDraw();};r2.appendChild(cb);}
- else if(D.v){var ca=el('<a class="mb" target="_blank" rel="noopener" href="'+esc(ytUrl(D))+'">▶ Watch on YouTube</a>');ca.onclick=function(){if(!mob.paused){mob.paused=true;mob.left=Math.max(0,mob.end-Date.now());setTimeout(mobDraw,50);}};r2.appendChild(ca);}
+ if(D.v&&EMBED){var cb=el('<button class="mb'+(mob.clip?" on":"")+'">▶ Watch this drill</button>');cb.onclick=function(){mob.clip=!mob.clip;if(mob.clip&&!mob.paused&&mob.phase!=="check"){mob.paused=true;mob.left=Math.max(0,mob.end-Date.now());}mobDraw();};r2.appendChild(cb);}
+ else if(D.v){var ca=el('<a class="mb" target="_blank" rel="noopener" href="'+esc(ytUrl(D))+'">▶ Watch on YouTube</a>');ca.onclick=function(){if(!mob.paused&&mob.phase!=="check"){mob.paused=true;mob.left=Math.max(0,mob.end-Date.now());setTimeout(mobDraw,50);}};r2.appendChild(ca);}
  var sbn=el('<button class="mb'+(mob.steps?" on":"")+'">How to do it</button>');sbn.onclick=function(){mob.steps=!mob.steps;mobDraw();};r2.appendChild(sbn);
  w.appendChild(r2);
  if(mob.paused)w.appendChild(el('<div class="note" style="text-align:center">Paused. Tap Resume when you are ready.</div>'));
@@ -596,27 +687,46 @@ function mobDraw(){
 document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible"&&mob){mobLock(true);mobTick();}});
 
 /* ---------- screens ---------- */
-var TAB="today",ARMED=null;
-var TABS=[["today","◉","Today"],["drills","☰","Drills"],["log","▦","Log"],["guide","?","Guide"]];
-function go(t){TAB=t;ARMED=null;render();try{window.scrollTo(0,0);}catch(e){}}
+var TAB="today",ARMED=null,SEL=null,CALM=null;   /* SEL: day shown (null = today). CALM: month shown, "2027-01" */
+function selDay(){return SEL||dayKey();}
+function pickDay(k){SEL=k===dayKey()?null:k;TAB="today";ARMED=null;render();}
+var TABS=[["today","◉","Today"],["drills","☰","Drills"],["log","▦","Calendar"],["guide","?","Guide"]];
+function go(t){if(t==="today"&&TAB==="today")SEL=null;if(t==="log")CALM=selDay().slice(0,7);TAB=t;ARMED=null;render();try{window.scrollTo(0,0);}catch(e){}}
 function drawTabs(){
  var b=document.getElementById("tabs");b.innerHTML="";
  TABS.forEach(function(t){var x=el('<button class="'+(TAB===t[0]?"on":"")+'"><span class="ic">'+t[1]+'</span>'+t[2]+'</button>');x.onclick=function(){go(t[0]);};b.appendChild(x);});
 }
 function weekRow(){
- var today=new Date(),mon=addDays(today,-((today.getDay()+6)%7)),w=el('<div class="wkrow"></div>');
- for(var i=0;i<7;i++){var d=addDays(mon,i),k=dayKey(d);w.appendChild(el('<div class="'+(isDone(k)?"ok":"")+(k===dayKey(today)?" now":"")+'">'+(isDone(k)?"✓":"·")+'<small>'+DOW[d.getDay()]+'</small></div>'));}
+ var T=dayKey(),S=selDay(),sd=keyDate(S),mon=addDays(sd,-((sd.getDay()+6)%7)),w=el('<div class="wkrow"></div>');
+ for(var i=0;i<7;i++)(function(d){
+  var k=dayKey(d),ok=isDone(k),n=doneCount(k,planned(k)),st=ok?"✓":n?n+"/"+ROUTINES[planned(k)].steps.length:DAYTYPES[dayType(k)].s;
+  var b=el('<button class="'+(ok?"ok":"")+(k===T?" now":"")+(k===S?" sel":"")+'" aria-label="'+esc(niceDay(k))+'"><small>'+DOW[d.getDay()]+'</small>'+d.getDate()+'<span class="st">'+st+'</span></button>');
+  b.onclick=function(){pickDay(k);};w.appendChild(b);
+ })(addDays(mon,i));
  return w;
 }
 function showToday(a){
- var k=dayKey(),done=dayDone(k),n=streak();
- var head=done.length?"Done today":"Not done yet today";
- var sub=done.length?done.map(function(id){return ROUTINES[id].t;}).join(" + "):"Full session: about "+Math.max(1,Math.round(mobSecs(ROUTINES.full)/60))+" minutes. Gym day: about "+Math.max(1,Math.round(mobSecs(ROUTINES.gym)/60))+".";
- a.appendChild(el('<div class="upnext"><div class="k">'+esc(niceDay(k))+' · streak '+n+(n===1?" day":" days")+'</div><div class="d">'+esc(head)+'</div><div class="m">'+esc(sub)+'</div></div>'));
- a.appendChild(weekRow());
- RORDER.forEach(function(rid){
-  var RT=ROUTINES[rid],c=el('<div class="card"><div class="exn">'+esc(RT.t)+(done.indexOf(rid)>=0?' <span style="color:var(--good)">✓</span>':'')+'</div><div class="tgt">'+esc(mobSummary(RT))+'</div><div class="meta">'+esc(RT.when)+'</div><div class="meta">'+esc(RT.note)+'</div></div>');
-  c.appendChild(mobList(rid));a.appendChild(c);
+ var T=dayKey(),k=selDay(),d=keyDate(k),rid=planned(k),RT=ROUTINES[rid],N=RT.steps.length,c=doneCount(k,rid),done=dayDone(k),n=streak();
+ var diff=Math.round((d-keyDate(T))/864e5),rel=diff===0?"Today":diff===1?"Tomorrow":diff===-1?"Yesterday":diff>0?"In "+diff+" days":-diff+" days ago";
+ var nav=el('<div class="dnav"><button class="sq" aria-label="Previous day">‹</button><div class="mid">'+esc(niceDay(k))+'<small>'+rel+'</small></div><button class="sq" aria-label="Next day">›</button></div>'),bs=nav.querySelectorAll("button");
+ bs[0].onclick=function(){pickDay(dayKey(addDays(d,-1)));};bs[1].onclick=function(){pickDay(dayKey(addDays(d,1)));};
+ a.appendChild(nav);a.appendChild(weekRow());
+ var r=el('<div class="pick"><button class="chip">‹ Week</button><button class="chip'+(k===T?" on":"")+'">Today</button><button class="chip">Month</button><button class="chip">Week ›</button></div>'),rb=r.querySelectorAll("button");
+ rb[0].onclick=function(){pickDay(dayKey(addDays(d,-7)));};rb[1].onclick=function(){pickDay(T);};rb[2].onclick=function(){go("log");};rb[3].onclick=function(){pickDay(dayKey(addDays(d,7)));};
+ a.appendChild(r);
+ var head=isDone(k)?"Complete":c?c+" of "+N+" complete":diff>0?RT.t:diff<0?"Not done":"Not started yet";
+ var sub=diff>0?DAYTYPES[dayType(k)].t+" · about "+Math.round(mobSecs(RT)/60)+" minutes":(done.length?done.map(function(id){return ROUTINES[id].t;}).join(" + "):RT.t+" · about "+Math.round(mobSecs(RT)/60)+" minutes")+(diff===0?" · streak "+n+(n===1?" day":" days"):"");
+ a.appendChild(el('<div class="upnext" style="margin-top:12px"><div class="k">'+esc(DAYTYPES[dayType(k)].t)+'</div><div class="d">'+esc(head)+'</div><div class="m">'+esc(sub)+'</div></div>'));
+ var ty=el('<div class="card"><div class="exn" style="font-size:14px">What kind of day is it?</div><div class="pick"></div></div>');
+ ["gym","tennis","rest"].forEach(function(v){var b=el('<button class="chip'+(dayType(k)===v?" on":"")+'">'+DAYTYPES[v].s+'</button>');b.onclick=function(){setDayType(k,v);render();};ty.querySelector(".pick").appendChild(b);});
+ ty.appendChild(el('<div class="meta">Set for you: tennis Mon and Wed, gym Fri and Sun. Change it here if the day moves.</div>'));
+ var ids=[rid];["full","gym"].forEach(function(x){if(x!==rid&&doneCount(k,x)>0)ids.push(x);});ids.push("primer");
+ ids.forEach(function(x){
+  var R=ROUTINES[x],q=doneCount(k,x),M=R.steps.length;
+  var cd=el('<div class="card"><div class="exn">'+esc(R.t)+(x==="primer"?' <span style="color:var(--mut);font-weight:600">· optional</span>':'')+(q>=M?' <span style="color:var(--good)">✓</span>':'')+'</div><div class="tgt">'+esc(mobSummary(R))+(q?' · '+q+' of '+M+' complete':'')+'</div><div class="meta">'+esc(x==="primer"?R.when:R.note)+'</div></div>');
+  if(x==="primer"&&!q&&!MOBOPEN.primer){var sh=el('<button class="btn ghost sm">Show the '+M+' exercises</button>');sh.onclick=function(){MOBOPEN.primer=true;render();};cd.appendChild(sh);}
+  else cd.appendChild(mobList(x,k));
+  a.appendChild(cd);if(x===rid)a.appendChild(ty);
  });
  a.appendChild(el('<div class="warn"><b>The one rule.</b> A stretch is right. A sharp pinch at the top or front of the shoulder is not: back off or skip that drill. Forcing past a block does not build range.</div>'));
 }
@@ -635,18 +745,26 @@ function showDrills(a){
  a.appendChild(c);
 }
 function showLog(a){
- var n=streak(),tot=totalDays(),today=new Date(),tk=dayKey(today);
- a.appendChild(el('<h2 class="scr">Log</h2>'));
- a.appendChild(el('<div class="upnext"><div class="k">Streak</div><div class="d">'+n+(n===1?" day":" days")+' in a row</div><div class="m">'+tot+(tot===1?" day":" days")+' logged in total</div></div>'));
- var c=el('<div class="card"><div class="exn">Last five weeks</div></div>'),g=el('<div class="cal"></div>');
+ var n=streak(),tot=totalDays(),T=dayKey(),S=selDay(),m=CALM||S.slice(0,7),y=+m.slice(0,4),mo=+m.slice(5)-1;
+ function mk(x){return x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0");}
+ var LONG=["January","February","March","April","May","June","July","August","September","October","November","December"];
+ var nav=el('<div class="dnav"><button class="sq" aria-label="Previous month">‹</button><div class="mid">'+LONG[mo]+' '+y+'<small>Tap a day to open it</small></div><button class="sq" aria-label="Next month">›</button></div>'),bs=nav.querySelectorAll("button");
+ bs[0].onclick=function(){CALM=mk(new Date(y,mo-1,1));render();};bs[1].onclick=function(){CALM=mk(new Date(y,mo+1,1));render();};
+ a.appendChild(nav);
+ var g=el('<div class="cal"></div>'),first=new Date(y,mo,1),lead=(first.getDay()+6)%7,days=new Date(y,mo+1,0).getDate();
  ["M","T","W","T","F","S","S"].forEach(function(x){g.appendChild(el('<div class="h">'+x+'</div>'));});
- var mon=addDays(today,-((today.getDay()+6)%7)-28);
- for(var i=0;i<35;i++){var d=addDays(mon,i),k=dayKey(d);g.appendChild(el('<div class="c'+(isDone(k)?" ok":"")+(k===tk?" now":"")+(k>tk?" fut":"")+'">'+d.getDate()+'</div>'));}
- c.appendChild(g);a.appendChild(c);
- if(!isDone(tk))[["full","full session"],["gym","gym-day version"]].forEach(function(x){var mk=el('<button class="btn ghost sm">I did the '+x[1]+' without the timer: log today</button>');mk.onclick=function(){logToday(x[0]);render();};a.appendChild(mk);});
- var keys=Object.keys(DB.days).filter(isDone).sort().reverse();
- var l=el('<div class="card"><div class="exn">Days logged</div></div>');
- if(!keys.length)l.appendChild(el('<div class="mut" style="margin-top:6px">Nothing yet. Finish a guided routine and it appears here.</div>'));
+ for(var i=0;i<lead;i++)g.appendChild(el('<div></div>'));
+ for(var j=1;j<=days;j++)(function(k,j){
+  var ok=isDone(k),q=doneCount(k,planned(k));
+  var c=el('<button class="c'+(ok?" ok":q?" part":"")+(k===T?" now":"")+(k===S?" sel":"")+'" aria-label="'+esc(niceDay(k))+'">'+j+'<small>'+(ok?"✓":q?q+"/"+ROUTINES[planned(k)].steps.length:DAYTYPES[dayType(k)].s)+'</small></button>');
+  c.onclick=function(){pickDay(k);try{window.scrollTo(0,0);}catch(e){}};g.appendChild(c);
+ })(dayKey(new Date(y,mo,j)),j);
+ a.appendChild(g);
+ if(m!==T.slice(0,7)){var tb=el('<button class="btn ghost sm">Back to this month</button>');tb.onclick=function(){CALM=T.slice(0,7);render();};a.appendChild(tb);}
+ a.appendChild(el('<div class="upnext" style="margin-top:14px"><div class="k">Streak</div><div class="d">'+n+(n===1?" day":" days")+' in a row</div><div class="m">'+tot+(tot===1?" day":" days")+' completed in total</div></div>'));
+ var keys=Object.keys(DB.days).filter(function(k){return dayDone(k).length;}).sort().reverse();
+ var l=el('<div class="card"><div class="exn">Days completed</div></div>');
+ if(!keys.length)l.appendChild(el('<div class="mut" style="margin-top:6px">Nothing yet. Tick off every exercise in a session and the day appears here.</div>'));
  keys.slice(0,60).forEach(function(k){
   var row=el('<div class="lrow"><div class="ld">'+esc(niceDay(k))+'</div><div class="lw">'+esc(dayDone(k).map(function(id){return ROUTINES[id].t;}).join(" + "))+'</div><button class="'+(ARMED===k?"arm":"")+'">'+(ARMED===k?"Tap again":"Remove")+'</button></div>');
   row.querySelector("button").onclick=function(){if(ARMED===k){ARMED=null;unlogDay(k);}else ARMED=k;render();};
@@ -666,6 +784,8 @@ function showGuide(a){
   '<li><b>Full session</b> on every day without the gym. For flexibility, the total minutes in the week are what count, not the number of sessions. Daily is there to build the habit, so a missed day costs little.</li>'+
   '<li><b>Pre-serve primer</b> courtside before a basket of serves. Before a match, keep the pre-tennis primer in the Training Logger.</li>'+
   '<li><b>Gym-day version</b> when you lift: the gym warm-up covers the rest.</li>'+
+  '<li><b>Tick each exercise</b> as you finish it, in the list or in the guided routine. The day counts once all of them are ticked. Stop halfway and Continue picks up where you left off.</li>'+
+  '<li><b>Other days:</b> use the arrows, tap a day in the week, or open Calendar. Past days can still be ticked; future days are to look at.</li>'+
   '<li>Holds stay mild, 3 or 4 out of 10. Reps are slow, with a breath out at the end of the range.</li>'+
   '<li>Expect to feel the difference in the drills within two to three weeks, and in the serve a little later. Nobody has measured how long it takes for you.</li></ul></div>'));
  a.appendChild(el('<div class="card"><div class="exn">What changed from the original list</div><ul class="pl">'+
