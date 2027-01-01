@@ -10,8 +10,8 @@
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="icon" type="image/png" href="icon.png">
 <meta name="robots" content="noindex,nofollow,noarchive">
-<title>Daily Mobility</title>
-<meta name="claude:search" content="Daily Mobility is a phone-first daily mobility app: a full session for the hips, ankles, upper back and serving shoulder, a short gym-day version and a pre-serve primer, each with steps, drawings, clips, a guided timer and a streak log.">
+<title>Mobility</title>
+<meta name="claude:search" content="Mobility is a phone-first app that holds every mobility and warm-up session, chosen by type of day: gym warm-ups and a shoulder set on gym days, a full session and a court warm-up on match days, a full session on practice days. Each exercise has steps, a drawing, a clip, a guided timer and a tick; a calendar shows every day.">
 <style>
 /* Same look as the Training Logger (build 2026-12-14-n): colours, cards, buttons, routine list, guided layer. */
 :root{--navy:#1F3864;--blue:#2E75B6;--bg:#0f141b;--card:#1a212c;--card2:#222b39;--line:#2f3a4a;--txt:#e8edf4;--mut:#93a1b3;--gold:#e0a800;--good:#3ea76a;--bad:#e05a4a;}
@@ -62,8 +62,8 @@ h2.scr{font-size:20px;margin:6px 2px 2px;}
 .cal .c.now{border-color:var(--gold);}
 .cal .c.fut{opacity:.35;}
 .lrow{display:flex;align-items:center;gap:8px;padding:11px 2px;border-top:1px solid var(--line);font-size:14px;}
-.lrow .ld{flex:1;font-weight:700;}
-.lrow .lw{color:var(--mut);font-size:12.5px;text-align:right;}
+.lrow .ld{flex:0 0 auto;font-weight:700;white-space:nowrap;}
+.lrow .lw{flex:1;color:var(--mut);font-size:12.5px;text-align:right;}
 .lrow button{background:transparent;border:1px solid var(--line);color:var(--mut);border-radius:9px;padding:7px 10px;font-size:12px;font-weight:700;font-family:inherit;cursor:pointer;}
 .lrow button.arm{border-color:var(--bad);color:#ffb3a8;}
 .ev{padding:10px 0;border-top:1px solid var(--line);font-size:13.5px;line-height:1.5;color:#dbe4ee;}
@@ -130,7 +130,7 @@ body.mob-on{overflow:hidden;}
 .dnav .mid small{display:block;font-size:12px;font-weight:600;color:var(--mut);}
 .wkrow button{flex:1;min-width:0;text-align:center;padding:7px 1px 8px;border-radius:10px;background:var(--card);border:1px solid var(--line);font-size:16px;font-weight:800;color:var(--txt);font-family:inherit;cursor:pointer;line-height:1.25;}
 .wkrow button small{color:var(--mut);margin:0;}
-.wkrow button .st{display:block;font-size:11px;font-weight:700;color:var(--mut);height:14px;}
+.wkrow button .st{display:block;font-size:10px;letter-spacing:-.2px;font-weight:700;color:var(--mut);height:14px;}
 .wkrow button.ok{background:rgba(62,167,106,.18);border-color:var(--good);}
 .wkrow button.ok .st{color:#8fdcae;}
 .wkrow button.now small{color:var(--gold);}
@@ -148,13 +148,14 @@ body.mob-on{overflow:hidden;}
 </style>
 </head>
 <body>
-<header><div class="t">Daily Mobility</div><div class="s" id="hsub">Hips, ankles, upper back and serving shoulder</div></header>
+<header><div class="t">Mobility</div><div class="s" id="hsub">Every mobility session, by type of day</div></header>
 <div class="wrap" id="app"></div>
 <div class="tabbar" id="tabs"></div>
 
 <script>
 /* =========================================================
-   DAILY MOBILITY (was Serve Mobility until 2026-12-31; same address, same log)
+   MOBILITY (Serve Mobility until 2026-12-31). From build -c it holds every mobility session:
+   the gym warm-ups and the court warm-up moved here from the Training Logger.
    One file. Layout and behaviour follow the Training Logger's mobility routines
    (build 2026-12-14-n): a drill is written once in DRILLS and reused by every routine in
    ROUTINES; a routine can be read as a list or run guided, one drill per screen.
@@ -162,7 +163,7 @@ body.mob-on{overflow:hidden;}
    when the page is opened inside Claude, is also kept with the page so phone and
    computer show the same streak.
    ========================================================= */
-var BUILD="2026-12-31-b";
+var BUILD="2026-12-31-c";
 
 /* v = YouTube id of a single-drill clip, vs = its length in seconds, vt = seconds to skip. */
 var DRILLS={
@@ -228,6 +229,46 @@ var DRILLS={
   st:["Sit on the floor with your knees bent and your feet planted wider than your hips.", "Drop both knees to one side, so one shin lies in front of you and the other out to the side.", "Lift the knees back up and drop them to the other side. Sit as tall as you can; put your hands on the floor behind you if you need them."],
   feel:"The outside of the front hip and the inside of the back hip.",
   key:"Heels stay planted. Chest tall. Slow.",v:"f_7qIPxw6nE",vs:67},
+ toe_hold:{n:"Heels-up hold, pressing the big toes",g:"heel-raised big-toe isometric",why:"Foot and calf stiffness for jumping",
+  st:["Stand tall with your feet hip-width apart and your fingertips on a wall or rack for balance.", "Rise onto the balls of your feet and press both big toes hard into the floor.", "Stay high without letting your ankles roll outward. Lower slowly at the end."],
+  feel:"Calves and the arches of your feet working, with your weight on the big-toe side.",
+  key:"Stay high. Big toes pressing down.",v:"jkEZDU-V9Cs",vs:12},
+ squat:{n:"Bodyweight squat",g:"air squat",why:"Rehearses the squat before loading it",
+  st:["Stand with your feet about shoulder-width apart, toes turned out slightly.", "Sit down between your heels as deep as you can with your chest up and your heels flat.", "Stand up by pushing the floor away. Knees track over your toes the whole way."],
+  feel:"Thighs and hips. Smooth and easy: this is rehearsal, not work.",
+  key:"Heels flat. Chest up. Full depth.",v:"P-yaD24bUE8",vs:47},
+ split_step:{n:"Split step, then react",g:"split step → react",why:"The ready hop before every shot",
+  st:["Stand in your ready position. Make a small hop and land on the balls of both feet, feet a little wider than your hips, knees soft.", "The moment you land, push off in one direction for two or three steps, then walk back.", "Change direction every rep. If you can, use a partner's signal or a random beep so you do not choose in advance."],
+  feel:"A light, springy landing with quiet feet.",
+  key:"Small hop, balanced landing, then go.",v:"SrV7zIZUNbA",vs:42},
+ leg_swing:{n:"Leg swings",g:"leg swings, both directions",why:"Loosens the hips front, back and sideways",
+  st:["Hold a rack or wall with one hand and stand tall on the leg nearest to it.", "Front to back: swing the other leg forward and back like a pendulum, a little higher each time, without leaning.", "Side to side: face the rack and swing the same leg across your body and out to the side. Then switch legs."],
+  feel:"Back of the thigh on the way up, front of the hip on the way back, inner thigh on the side swings.",
+  key:"Tall trunk. The leg swings, the body does not.",v:"naW8u72lOzI",vs:51},
+ glute_bridge:{n:"Glute bridge",g:"glute bridge",why:"Wakes up the glutes before hinging",
+  st:["Lie on your back with your knees bent and your feet flat, hip-width apart, close enough that your fingertips brush your heels.", "Press through your heels and lift your hips until shoulders, hips and knees make one line.", "Squeeze the glutes for a second at the top. Lower slowly."],
+  feel:"Glutes. If it is mostly low back or hamstrings, bring your feet closer and pull your ribs down.",
+  key:"Push through the heels. Ribs down. Squeeze at the top.",v:"PhTDzR0TpZs",vs:54,vt:3},
+ bird_dog:{n:"Bird dog",g:"bird dog",why:"Back and hip stability",
+  st:["Start on hands and knees: hands under shoulders, knees under hips, back flat.", "Slide one arm forward and the opposite leg back until both are level with your body. Reach long, not high.", "Pause without letting your hips tip or your back sag, return, and change sides."],
+  feel:"The muscles along your spine and the glute of the lifted leg.",
+  key:"Reach long, not high. Hips level.",v:"xEDnlOxeJH4",vs:84,vt:3},
+ dowel_hinge:{n:"Hinge with a stick along your back",g:"dowel hinge",why:"Rehearses the deadlift pattern",
+  st:["Hold a stick along your spine, one hand behind your neck and one behind your low back. It touches the back of your head, your upper back and your tailbone.", "Soften the knees and push your hips straight back, letting your chest tip forward. Keep all three points on the stick.", "Stop when the hamstrings stretch, then stand tall by driving the hips forward."],
+  feel:"Hamstrings stretching as the hips go back. The low back does nothing.",
+  key:"Three points on the stick: head, upper back, tailbone.",v:"ctMrDzw8LYQ",vs:17},
+ ankle_bounce:{n:"Ankle bounces",g:"low pogo hops",why:"Springy ankles for the sand",
+  st:["Stand tall with your feet hip-width apart.", "Bounce on the balls of your feet with your knees almost straight, barely leaving the ground.", "Land quietly and spring straight back up. Keep the rhythm quick and light."],
+  feel:"Calves and ankles doing the work, like skipping rope without the rope.",
+  key:"Small, quick, quiet. Knees almost straight.",v:"nvmsDWkN8_o",vs:16},
+ lat_lunge:{n:"Side lunge",g:"lateral lunge",why:"Inner thighs and hips for sideways moves",
+  st:["Stand tall, then take a big step straight out to one side.", "Sit your hips back and down over that foot. Keep the other leg straight and both feet flat.", "Push off the bent leg to stand back up. Alternate sides."],
+  feel:"A stretch in the inner thigh of the straight leg, and the hip of the bent leg working.",
+  key:"Hips back, chest up, both feet flat.",v:"tmhESsZcpDY",vs:13},
+ drop_step:{n:"Drop-step retreat",g:"drop-step",why:"Moving back without backpedalling",
+  st:["From your ready position pick a side. Step that foot back and out, turning your hips about 45 degrees to that side.", "Move back with two or three quick sideways-diagonal steps, eyes still forward on the ball.", "Stop, walk back to the start, and repeat. Technique speed only."],
+  feel:"The hips turn first, then the feet. You are never running straight backward.",
+  key:"Open the hip first. Never backpedal.",v:"kzYfqFvySjY",vs:34},
  tspine_stand:{n:"Standing upper-back turns",g:"standing T-spine rotations",why:"Loosens the rotation for your swing, with no floor needed",
   st:["Stand with your feet shoulder-width apart and your arms crossed over your chest.",
       "Keep your hips facing forward and turn your chest to one side as far as it goes comfortably.",
@@ -239,19 +280,14 @@ var DRILLS={
       "Keep the elbow pinned and turn your forearm outward, away from your belly.",
       "Return slowly, over two seconds. Use a light band: you could do 25. No band with you? Skip to the next drill."],
   feel:"The back of the shoulder. No pinching at the front.",
-  key:"Elbow stays pinned to the towel. Slow return.",v:"y8WKcz0vqzg",vs:46,vt:4},
- serve_drop:{n:"Slow-motion serve drops",g:"shadow serve, racket-drop rehearsal",why:"Carries the new range into the serve itself",
-  st:["With your racket, set up in the trophy position: knees bent, tossing arm up, racket up, chest lifting toward the sky.",
-      "Push up through the legs and keep the hitting arm loose. Let the racket fall behind your back by itself. Do not pull it down.",
-      "Swing up to contact at half speed and finish. Reset before each rep."],
-  feel:"A loose arm, with the racket dropping because the legs push and the chest lifts, not because the shoulder forces it.",
-  key:"Loose arm. Legs and chest drop the racket."}
+  key:"Elbow stays pinned to the towel. Slow return.",v:"y8WKcz0vqzg",vs:46,vt:4}
 };
 Object.keys(DRILLS).forEach(function(k){DRILLS[k].id=k;});
 
+var GYMNOTE="When you finish, go back to the Training Logger for the shoulder and elbow work and the lifts.";
 var ROUTINES={
- full:{t:"Full session",when:"Every day without the gym · on tennis days, earlier in the day, not right before you play",
-  note:"Runs from the floor up, so you only stand once. Sit up and take a few breaths before you do. Right before technique practice is ideal. You need a bench or chair, a wall, a pad, and a racket or stick.",
+ full:{t:"Full session",
+  note:"Runs from the floor up, so you only stand once. Sit up and take a few breaths before you do. You need a bench or chair, a wall, a pad, and a racket or stick.",
   steps:[
    {d:"prone_lift",s:3,r:6,prep:10},
    {d:"openbook",r:6,sides:2,pace:5,prep:8},
@@ -261,25 +297,48 @@ var ROUTINES={
    {d:"knee_wall",r:10,sides:2,pace:2.5,prep:12},
    {d:"wall_slide",r:10,pace:5,prep:8},
    {d:"xbody",s:30,sets:2,arm:1,prep:8}]},
- gym:{t:"Gym-day version",when:"Friday and Sunday, or whichever days you lift · any time",
-  note:"Only the drills your gym warm-up does not already cover. The hips, ankles and upper-back rotation are in the Training Logger warm-up.",
+ gw_squat:{t:"Gym warm-up · squat day",note:GYMNOTE,
+  steps:[
+   {d:"knee_wall",r:10,sides:2},
+   {d:"hip9090",r:10,alt:1},
+   {d:"couch",s:30,sides:2,prep:12},
+   {d:"openbook",r:5,sides:2,pace:5,prep:8},
+   {d:"toe_hold",s:20,sets:2},
+   {d:"squat",r:10},
+   {d:"split_step",tm:120}]},
+ gw_hinge:{t:"Gym warm-up · hinge day",note:GYMNOTE,
+  steps:[
+   {d:"leg_swing",r:10,sides:2,parts:["Front to back","Side to side"],pace:1.5},
+   {d:"hip9090",r:10,alt:1},
+   {d:"lunge_rot",r:5,sides:2,pace:4,prep:8},
+   {d:"openbook",r:5,sides:2,pace:5,prep:8},
+   {d:"couch",s:30,sides:2,prep:12},
+   {d:"glute_bridge",r:10},
+   {d:"bird_dog",r:10,alt:1,sets:2,pace:4,prep:8},
+   {d:"dowel_hinge",r:10}]},
+ gym:{t:"Shoulder set",
+  note:"The shoulder and upper-back drills the gym warm-up does not cover. You need a bench or chair and a wall.",
   steps:[
    {d:"prone_lift",s:3,r:6,prep:10},
    {d:"bench",r:8,pace:6,prep:12},
    {d:"wall_slide",r:10,pace:5,prep:12},
    {d:"xbody",s:30,sets:2,arm:1,prep:8}]},
- primer:{t:"Pre-serve primer",when:"Courtside, standing · right before a basket of serves",
-  note:"No floor work. The last drill is the one that matters most: half speed, loose arm.",
+ court:{t:"Court warm-up",
+  note:"Fluids and electrolytes before you start. Keep a light band in your bag. The last two drills are at technique speed only. After the match, walk for 5 minutes.",
   steps:[
+   {d:"ankle_bounce",tm:30},
+   {d:"lat_lunge",r:10,alt:1},
+   {d:"leg_swing",r:10,sides:2,parts:["Front to back","Side to side"],pace:1.5},
    {d:"tspine_stand",r:10,pace:2.5},
-   {d:"wall_slide",r:8,pace:5,prep:8},
-   {d:"band_er",r:12,arm:1,prep:8},
-   {d:"serve_drop",r:8,pace:6,prep:8}]},
- /* retired 2026-12-31: kept only so days already logged still count and keep their names */
+   {d:"band_er",r:12,sides:2,first:"right"},
+   {d:"split_step",tm:60},
+   {d:"drop_step",r:4,sides:2,pace:6,prep:8}]},
+ /* retired: kept only so days already logged keep their names */
+ primer:{t:"Pre-serve primer",steps:[]},
  daily:{t:"Daily five",steps:[]},
  long:{t:"Long session",steps:[]}
 };
-var RORDER=["full","gym","primer"],LOGGED=RORDER.concat(["daily","long"]);
+var RORDER=["full","gw_squat","gw_hinge","gym","court"],LOGGED=RORDER.concat(["primer","daily","long"]);
 
 /* ---------- helpers ---------- */
 function el(h){var d=document.createElement("div");d.innerHTML=h;return d.firstElementChild;}
@@ -325,13 +384,28 @@ function tickDrill(k,rid,d,on){
  saveLocal();dbPush(k);
 }
 function tickAll(k,rid){var r=DB.days[k]||(DB.days[k]={});r[rid]=stampAfter(k);saveLocal();dbPush(k);}
-/* the week: Monday and Wednesday beach tennis, Friday and Sunday gym */
-var WEEKPLAN=["gym","tennis","rest","tennis","rest","gym","rest"];
-var DAYTYPES={gym:{t:"Gym day",s:"Gym",r:"gym"},tennis:{t:"Beach tennis day",s:"Tennis",r:"full"},rest:{t:"No gym, no match",s:"Other",r:"full"}};
-function dayType(k){var r=DB.days[k],v=r&&r._type?r._type.split("|")[1]:"";return DAYTYPES[v]?v:WEEKPLAN[keyDate(k).getDay()];}
+/* The week, shared with the Training Logger and the Beach Tennis app:
+   matches Monday and Wednesday, gym Friday (hinge day) and Sunday (squat day), practice at home on the other days. */
+var WEEKPLAN=["gym","match","practice","match","practice","gym","practice"];
+var DAYTYPES={gym:{t:"Gym day",s:"Gym"},match:{t:"Match day",s:"Match"},practice:{t:"Practice day",s:"Practice"}};
+var OLDTYPE={tennis:"match",rest:"practice"};
+var WHEN={gym:{gw_squat:"At the gym · after the bike",gw_hinge:"At the gym · after the bike",gym:"Any time today · ideal right before your practice at home"},
+ match:{full:"Earlier in the day · not right before you play",court:"At the court · before your practice and the match"},
+ practice:{full:"Any time · ideal right before you practice"}};
+function pick(k,f){var r=DB.days[k];return r&&r[f]?String(r[f]).split("|")[1]:"";}
+function dayType(k){var v=pick(k,"_type");v=OLDTYPE[v]||v;return DAYTYPES[v]?v:WEEKPLAN[keyDate(k).getDay()];}
 function setDayType(k,v){var r=DB.days[k]||(DB.days[k]={});r._type=stampAfter(k)+"|"+v;saveLocal();dbPush(k);}
-function planned(k){return DAYTYPES[dayType(k)].r;}
-function isDone(k){return dayDone(k).some(function(rid){return rid!=="primer";});}
+function gymKind(k){var v=pick(k,"_gym");return v==="squat"||v==="hinge"?v:(keyDate(k).getDay()===5?"hinge":"squat");}
+function setGymKind(k,v){var r=DB.days[k]||(DB.days[k]={});r._gym=stampAfter(k)+"|"+v;saveLocal();dbPush(k);}
+/* the sessions a day asks for */
+function sessions(k){var t=dayType(k);return t==="gym"?["gw_"+gymKind(k),"gym"]:t==="match"?["full","court"]:["full"];}
+function dayCount(k){var d=0,n=0;sessions(k).forEach(function(rid){d+=doneCount(k,rid);n+=ROUTINES[rid].steps.length;});return [d,n];}
+function nextOpen(k){return sessions(k).filter(function(rid){return !routineDone(k,rid);})[0]||"";}
+function dayMins(k){var t=0;sessions(k).forEach(function(rid){t+=mobSecs(ROUTINES[rid]);});return Math.round(t/60);}
+function isDone(k){
+ if(k<"2027-01-01")return dayDone(k).some(function(rid){return rid!=="primer";});
+ return sessions(k).every(function(rid){return routineDone(k,rid);});
+}
 function unlogDay(k){var r=DB.days[k]||(DB.days[k]={});r._off=stampAfter(k);saveLocal();dbPush(k);}
 function streak(){var d=new Date(),n=0;if(!isDone(dayKey(d)))d=addDays(d,-1);while(isDone(dayKey(d))){n++;d=addDays(d,-1);}return n;}
 function totalDays(){return Object.keys(DB.days).filter(isDone).length;}
@@ -389,6 +463,37 @@ var ROLL='<circle cx="62" cy="92" r="9" fill="#2a3444" stroke="#e0a800" stroke-w
 function ARW(d){return '<path d="'+d+'" stroke="#e0a800" stroke-width="2.5" fill="none" stroke-linecap="round" marker-end="url(#@A)"/>';}
 var WALL='<line x1="127" y1="6" x2="127" y2="103" stroke="#3d4a5d" stroke-width="5" stroke-linecap="round"/>';
 var FIGS={
+ toe_hold:{alt:"Standing tall on the balls of the feet with the heels raised, fingertips on a wall",g:[
+  {pre:WALL,hd:[84,10],hr:7,t:[[84,22],[84,49]],a1:[[84,24],[102,36],[123,34]],l1:[[84,49],[85,72],[82,91],[95,100]],hi:{l1:1},x:'<path d="M70 100L70 88" stroke="#e0a800" stroke-width="2.5" fill="none" stroke-linecap="round" marker-end="url(#@A)"/>'}]},
+ squat:{alt:"Standing, then sitting down into a deep squat with the arms forward",g:[
+  {hd:[70,11],hr:7,t:[[70,22],[70,50]],a1:[[70,24],[75,40],[73,54]],l1:[[70,50],[72,75],[70,100],[82,100]]},
+  {hd:[89,45],hr:7,t:[[83,56],[66,84]],a1:[[83,58],[101,59],[118,57]],l1:[[66,84],[91,79],[72,100],[84,100]],hi:{l1:1}}]},
+ split_step:{cap:"seen from the front",alt:"Landing from a small hop in a balanced ready position, then pushing off to one side",g:[
+  {hd:[75,13],hr:7,sh:[[60,27],[90,27]],t:[[75,27],[75,56]],a1:[[60,27],[52,43],[66,50]],a2:[[90,27],[98,43],[84,50]],l1:[[70,56],[57,77],[50,99]],l2:[[80,56],[93,77],[100,99]],hi:{l1:1,l2:1},
+   x:'<path d="M40 86L18 86" stroke="#e0a800" stroke-width="2.5" fill="none" stroke-linecap="round" marker-end="url(#@A)"/><path d="M110 86L132 86" stroke="#e0a800" stroke-width="2.5" fill="none" stroke-linecap="round" marker-end="url(#@A)"/>'}]},
+ leg_swing:{alt:"Standing on one leg while the other leg swings forward and back",g:[
+  {hd:[66,11],hr:7,t:[[66,22],[66,50]],a1:[[66,24],[56,38],[46,42]],l2:[[66,50],[67,75],[66,100],[78,100]],l1:[[66,50],[90,60],[112,66]],hi:{l1:1},
+   x:'<polyline points="66,50 50,72 34,90" stroke="#4da3ff" stroke-width="5" fill="none" stroke-linecap="round" stroke-dasharray="1 9" opacity=".8"/><path d="M40 97Q80 108 112 78" stroke="#e0a800" stroke-width="2.5" fill="none" stroke-linecap="round" marker-end="url(#@A)" marker-start="url(#@As)"/>'}]},
+ glute_bridge:{alt:"Lying on the back with knees bent, then lifting the hips until shoulders, hips and knees are in line",g:[
+  {hd:[18,91],hr:7,t:[[28,93],[64,93]],a1:[[30,95],[48,99],[62,100]],l1:[[64,93],[86,72],[96,100],[108,100]]},
+  {hd:[18,91],hr:7,t:[[28,93],[62,72]],a1:[[30,95],[48,99],[62,100]],l1:[[62,72],[88,69],[96,100],[108,100]],hi:{t:1},x:'<path d="M58 96L58 82" stroke="#e0a800" stroke-width="2.5" fill="none" stroke-linecap="round" marker-end="url(#@A)"/>'}]},
+ bird_dog:{alt:"On hands and knees with one arm reaching forward and the opposite leg reaching back",g:[
+  {hd:[112,57],hr:7,t:[[98,65],[52,72]],a2:[[98,65],[98,100]],l2:[[52,72],[54,100],[30,100]],a1:[[98,65],[119,62],[140,59]],l1:[[52,72],[28,72],[5,71]],hi:{a1:1,l1:1}}]},
+ dowel_hinge:{alt:"Standing with a stick held along the spine, then hinging forward from the hips with the stick still touching head, upper back and tailbone",g:[
+  {hd:[72,11],hr:7,t:[[72,22],[72,50]],a1:[[72,24],[63,20],[65,15]],a2:[[72,26],[63,38],[66,46]],l1:[[72,50],[73,75],[72,100],[84,100]],x:'<line x1="64" y1="3" x2="64" y2="56" stroke="#e0a800" stroke-width="3" stroke-linecap="round"/>'},
+  {hd:[96,29],hr:7,t:[[86,36],[58,54]],a1:[[86,36],[92,30],[94,26]],a2:[[86,38],[70,46],[58,50]],l1:[[58,54],[69,77],[70,100],[82,100]],hi:{t:1},x:'<line x1="49" y1="54" x2="100" y2="21" stroke="#e0a800" stroke-width="3" stroke-linecap="round"/><path d="M48 70L34 70" stroke="#e0a800" stroke-width="2.5" fill="none" stroke-linecap="round" marker-end="url(#@A)"/>'}]},
+ ankle_bounce:{cap:"seen from the front",alt:"Standing tall and bouncing lightly on the balls of the feet",g:[
+  {hd:[75,10],hr:7,sh:[[62,23],[88,23]],t:[[75,23],[75,50]],a1:[[62,23],[57,38],[64,50]],a2:[[88,23],[93,38],[86,50]],l1:[[70,50],[69,72],[68,93]],l2:[[80,50],[81,72],[82,93]],hi:{l1:1,l2:1},
+   x:'<path d="M112 96L112 70" stroke="#e0a800" stroke-width="2.5" fill="none" stroke-linecap="round" marker-end="url(#@A)" marker-start="url(#@As)"/>'}]},
+ lat_lunge:{cap:"seen from the front",alt:"A wide side step with one knee bent and hips back, the other leg straight",g:[
+  {hd:[56,18],hr:7,sh:[[43,31],[69,31]],t:[[56,31],[59,58]],a1:[[43,31],[48,45],[57,43]],a2:[[69,31],[66,45],[57,43]],l1:[[54,60],[36,78],[36,100]],l2:[[64,60],[92,80],[120,100]],hi:{l2:1},
+   x:'<path d="M30 60L12 60" stroke="#e0a800" stroke-width="2.5" fill="none" stroke-linecap="round" marker-end="url(#@A)"/>'}]},
+ drop_step:{cap:"your feet, seen from above",nofloor:true,w:150,alt:"Footwork seen from above: one foot steps back and turns out, then the body moves back diagonally",g:[
+  {x:'<line x1="20" y1="8" x2="130" y2="8" stroke="#3d4a5d" stroke-width="3" stroke-dasharray="4 4"/>'+
+     '<ellipse cx="56" cy="34" rx="6" ry="12" fill="none" stroke="#e8edf4" stroke-width="3.5"/><ellipse cx="82" cy="34" rx="6" ry="12" fill="none" stroke="#73839a" stroke-width="3.5" stroke-dasharray="3 4"/>'+
+     '<ellipse cx="96" cy="62" rx="6" ry="12" fill="none" stroke="#4da3ff" stroke-width="3.5" transform="rotate(45 96 62)"/>'+
+     '<path d="M86 46L92 54" stroke="#e0a800" stroke-width="2.5" fill="none" stroke-linecap="round" marker-end="url(#@A)"/>'+
+     '<path d="M104 72L128 94" stroke="#e0a800" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-dasharray="5 5" marker-end="url(#@A)"/>'}]},
  knee_wall:{alt:"Standing in a split stance facing a wall; the front knee moves forward to touch the wall with the heel down",g:[
   {pre:WALL,hd:[82,15],t:[[82,28],[80,62]],a1:[[82,30],[102,38],[123,34]],l1:[[80,62],[102,74],[100,100],[112,100]],l2:[[80,62],[66,82],[48,97],[58,100]]},
   {pre:WALL,hd:[101,19],t:[[100,32],[96,66]],a1:[[100,34],[113,40],[123,34]],l1:[[96,66],[121,78],[100,100],[112,100]],l2:[[96,66],[76,82],[52,96],[62,100]],hi:{l1:1}}]},
@@ -425,12 +530,7 @@ var FIGS={
    x:'<path d="M46 34A29 8 0 0 0 104 34" stroke="#e0a800" stroke-width="2.5" fill="none" stroke-linecap="round" marker-end="url(#@A)" marker-start="url(#@As)"/>'}]},
  band_er:{cap:"seen from the front",alt:"Standing with the elbow bent and tucked at the side; the forearm turns outward against a band",g:[
   {hd:[66,11],hr:7,sh:[[52,25],[80,25]],t:[[66,25],[66,52]],a2:[[52,25],[48,40],[50,54]],a1:[[80,25],[82,46],[62,50]],l1:[[61,52],[59,76],[57,100]],l2:[[71,52],[73,76],[75,100]],hi:{a1:1},pre:'<line x1="6" y1="50" x2="62" y2="50" stroke="#e0a800" stroke-width="2" stroke-linecap="round"/>'},
-  {hd:[66,11],hr:7,sh:[[52,25],[80,25]],t:[[66,25],[66,52]],a2:[[52,25],[48,40],[50,54]],a1:[[80,25],[82,46],[104,44]],l1:[[61,52],[59,76],[57,100]],l2:[[71,52],[73,76],[75,100]],hi:{a1:1},pre:'<line x1="6" y1="50" x2="104" y2="44" stroke="#e0a800" stroke-width="2" stroke-linecap="round"/>'}]},
- serve_drop:{alt:"The trophy position with knees bent and racket up, then the legs push up and the racket falls behind the back",ay:70,g:[
-  {hd:[74,28],hr:7,t:[[73,40],[72,66]],a2:[[73,42],[86,28],[92,12]],a1:[[73,42],[55,42],[53,24]],l1:[[72,66],[84,80],[74,100],[86,100]],l2:[[72,66],[66,84],[54,100]],
-   x:'<line x1="53" y1="24" x2="51" y2="15" stroke="#e0a800" stroke-width="2.5" stroke-linecap="round"/><ellipse cx="50" cy="9" rx="4.5" ry="6" fill="none" stroke="#e0a800" stroke-width="2.5"/>'},
-  {hd:[80,20],hr:7,tp:"M72 62Q64 46 75 32",a2:[[75,34],[90,36],[96,48]],a1:[[75,34],[60,24],[57,42]],l1:[[72,62],[76,82],[74,100],[86,100]],l2:[[72,62],[68,82],[62,100]],hi:{a1:1},
-   x:'<line x1="57" y1="42" x2="54" y2="58" stroke="#e0a800" stroke-width="2.5" stroke-linecap="round"/><ellipse cx="53" cy="65" rx="4.5" ry="7" fill="none" stroke="#e0a800" stroke-width="2.5" transform="rotate(8 53 65)"/>'+ARW("M40 44L40 64")+ARW("M100 92L100 74")}]}
+  {hd:[66,11],hr:7,sh:[[52,25],[80,25]],t:[[66,25],[66,52]],a2:[[52,25],[48,40],[50,54]],a1:[[80,25],[82,46],[104,44]],l1:[[61,52],[59,76],[57,100]],l2:[[71,52],[73,76],[75,100]],hi:{a1:1},pre:'<line x1="6" y1="50" x2="104" y2="44" stroke="#e0a800" stroke-width="2" stroke-linecap="round"/>'}]}
 };
 
 /* ---------- routine maths (unchanged from the Logger, plus arm:1 = serving arm only) ---------- */
@@ -442,23 +542,24 @@ function mobDose(st){
  if(st.tm)return mobFmt(st.tm);
  if(st.s&&st.r)return pre+(st.alt?(st.r/2)+" each side":st.r)+" · "+st.s+" s holds";
  if(st.s)return pre+st.s+" s"+(st.sides?" each side":"")+arm;
+ if(st.parts)return st.r+" each way, each leg";
  return pre+(st.alt?(st.r/2)+" each side":st.r+(st.sides?" each side":""))+arm;
 }
 function mobSegs(RT){
  var out=[];
  RT.steps.forEach(function(st,si){
-  var sets=st.sets||1;
-  var sides=st.sides?["Left side","Right side"]:(st.arm?["Serving arm ("+armName()+")"]:[""]);
+  var sets=st.sets||1,parts=st.parts||[""];
+  var sides=st.sides?(st.parts?["left leg","right leg"]:(st.first==="right"?["Right side","Left side"]:["Left side","Right side"])):(st.arm?["Serving arm ("+armName()+")"]:[""]);
   var first=true;
-  for(var k=0;k<sets;k++)sides.forEach(function(sd){
-   var lab=[];if(sd)lab.push(sd);if(sets>1)lab.push("set "+(k+1)+" of "+sets);
+  for(var k=0;k<sets;k++)parts.forEach(function(pt){sides.forEach(function(sd){
+   var lab=[];if(pt)lab.push(pt);if(sd)lab.push(sd);if(sets>1)lab.push("set "+(k+1)+" of "+sets);
    var g={d:st.d,si:si,lab:lab.join(" · "),prep:first?(st.prep||6):Math.max(4,(st.prep||6)-3)};
    if(st.tm){g.kind="time";g.sec=st.tm;}
    else if(st.s&&st.r){g.kind="holds";g.sec=st.s;g.n=st.r;g.alt=!!st.alt;}
    else if(st.s){g.kind="hold";g.sec=st.s;}
    else{g.kind="reps";g.n=st.r;g.pace=st.pace||3;g.alt=!!st.alt;}
    out.push(g);first=false;
-  });
+  });});
  });
  if(out.length)out[0].prep=Math.max(out[0].prep,10);   /* time to put the phone down */
  return out;
@@ -487,7 +588,7 @@ function drillBody(D){
  if(FIGS[D.id])b.appendChild(el('<div class="dfig">'+figSVG(D.id)+'</div>'));
  b.appendChild(drillSteps(D));
  b.appendChild(el('<div class="dfeel"><b>You should feel:</b> '+esc(D.feel)+'</div>'));
- if(!D.v){b.appendChild(el('<div class="mut">No clip for this one: it is your own serve, slowed down.</div>'));return b;}
+ if(!D.v)return b;
  if(!EMBED){b.appendChild(el('<a class="tool dwatch" target="_blank" rel="noopener" href="'+esc(ytUrl(D))+'">'+esc(clipLabel(D))+'</a>'));return b;}
  var w=el('<button class="tool dwatch">'+esc(clipLabel(D))+'</button>'),slot=el('<div></div>');
  w.onclick=function(){if(slot.firstChild){slot.innerHTML="";w.classList.remove("on");}else{slot.appendChild(ytBox(D));w.classList.add("on");}};
@@ -497,7 +598,7 @@ function drillBody(D){
 function mobList(rid,k){
  var RT=ROUTINES[rid],w=el('<div class="rt"></div>'),T=dayKey(),n=doneCount(k,rid),N=RT.steps.length;
  if(k===T){
-  var gb=el('<button class="btn '+(rid===planned(k)&&n<N?"gold":"")+' sm rtgo">'+(n===0?"▶ Start guided routine":n<N?"▶ Continue · "+(N-n)+" left":"▶ Do it again")+'</button>');
+  var gb=el('<button class="btn '+(rid===nextOpen(k)?"gold":"")+' sm rtgo">'+(n===0?"▶ Start guided routine":n<N?"▶ Continue · "+(N-n)+" left":"▶ Do it again")+'</button>');
   gb.onclick=function(){mobOpen(rid);};w.appendChild(gb);
  }
  w.appendChild(el('<div class="meta">'+(k>T?"Coming up. You can tick these off on the day. Tap a drill to see how to do it.":"Tap the circle when an exercise is done. Tap its name to see how to do it.")+'</div>'));
@@ -696,37 +797,44 @@ function drawTabs(){
  var b=document.getElementById("tabs");b.innerHTML="";
  TABS.forEach(function(t){var x=el('<button class="'+(TAB===t[0]?"on":"")+'"><span class="ic">'+t[1]+'</span>'+t[2]+'</button>');x.onclick=function(){go(t[0]);};b.appendChild(x);});
 }
+function dayMark(k){var c=dayCount(k);return isDone(k)?"✓":c[0]?c[0]+"/"+c[1]:DAYTYPES[dayType(k)].s;}
 function weekRow(){
  var T=dayKey(),S=selDay(),sd=keyDate(S),mon=addDays(sd,-((sd.getDay()+6)%7)),w=el('<div class="wkrow"></div>');
  for(var i=0;i<7;i++)(function(d){
-  var k=dayKey(d),ok=isDone(k),n=doneCount(k,planned(k)),st=ok?"✓":n?n+"/"+ROUTINES[planned(k)].steps.length:DAYTYPES[dayType(k)].s;
-  var b=el('<button class="'+(ok?"ok":"")+(k===T?" now":"")+(k===S?" sel":"")+'" aria-label="'+esc(niceDay(k))+'"><small>'+DOW[d.getDay()]+'</small>'+d.getDate()+'<span class="st">'+st+'</span></button>');
+  var k=dayKey(d);
+  var b=el('<button class="'+(isDone(k)?"ok":"")+(k===T?" now":"")+(k===S?" sel":"")+'" aria-label="'+esc(niceDay(k))+'"><small>'+DOW[d.getDay()]+'</small>'+d.getDate()+'<span class="st">'+dayMark(k)+'</span></button>');
   b.onclick=function(){pickDay(k);};w.appendChild(b);
  })(addDays(mon,i));
  return w;
 }
 function showToday(a){
- var T=dayKey(),k=selDay(),d=keyDate(k),rid=planned(k),RT=ROUTINES[rid],N=RT.steps.length,c=doneCount(k,rid),done=dayDone(k),n=streak();
+ var T=dayKey(),k=selDay(),d=keyDate(k),ty=dayType(k),ses=sessions(k),c=dayCount(k),n=streak();
  var diff=Math.round((d-keyDate(T))/864e5),rel=diff===0?"Today":diff===1?"Tomorrow":diff===-1?"Yesterday":diff>0?"In "+diff+" days":-diff+" days ago";
+ if(/\/Training-Logger\/serve/.test(location.pathname))a.appendChild(el('<div class="note"><b>This copy is being retired.</b> In Safari, open rmusiello-gif.github.io/Serve-Mobility and add it to your home screen. That one is called Mobility.</div>'));
  var nav=el('<div class="dnav"><button class="sq" aria-label="Previous day">‹</button><div class="mid">'+esc(niceDay(k))+'<small>'+rel+'</small></div><button class="sq" aria-label="Next day">›</button></div>'),bs=nav.querySelectorAll("button");
  bs[0].onclick=function(){pickDay(dayKey(addDays(d,-1)));};bs[1].onclick=function(){pickDay(dayKey(addDays(d,1)));};
  a.appendChild(nav);a.appendChild(weekRow());
  var r=el('<div class="pick"><button class="chip">‹ Week</button><button class="chip'+(k===T?" on":"")+'">Today</button><button class="chip">Month</button><button class="chip">Week ›</button></div>'),rb=r.querySelectorAll("button");
  rb[0].onclick=function(){pickDay(dayKey(addDays(d,-7)));};rb[1].onclick=function(){pickDay(T);};rb[2].onclick=function(){go("log");};rb[3].onclick=function(){pickDay(dayKey(addDays(d,7)));};
  a.appendChild(r);
- var head=isDone(k)?"Complete":c?c+" of "+N+" complete":diff>0?RT.t:diff<0?"Not done":"Not started yet";
- var sub=diff>0?DAYTYPES[dayType(k)].t+" · about "+Math.round(mobSecs(RT)/60)+" minutes":(done.length?done.map(function(id){return ROUTINES[id].t;}).join(" + "):RT.t+" · about "+Math.round(mobSecs(RT)/60)+" minutes")+(diff===0?" · streak "+n+(n===1?" day":" days"):"");
- a.appendChild(el('<div class="upnext" style="margin-top:12px"><div class="k">'+esc(DAYTYPES[dayType(k)].t)+'</div><div class="d">'+esc(head)+'</div><div class="m">'+esc(sub)+'</div></div>'));
- var ty=el('<div class="card"><div class="exn" style="font-size:14px">What kind of day is it?</div><div class="pick"></div></div>');
- ["gym","tennis","rest"].forEach(function(v){var b=el('<button class="chip'+(dayType(k)===v?" on":"")+'">'+DAYTYPES[v].s+'</button>');b.onclick=function(){setDayType(k,v);render();};ty.querySelector(".pick").appendChild(b);});
- ty.appendChild(el('<div class="meta">Set for you: tennis Mon and Wed, gym Fri and Sun. Change it here if the day moves.</div>'));
- var ids=[rid];["full","gym"].forEach(function(x){if(x!==rid&&doneCount(k,x)>0)ids.push(x);});ids.push("primer");
- ids.forEach(function(x){
-  var R=ROUTINES[x],q=doneCount(k,x),M=R.steps.length;
-  var cd=el('<div class="card"><div class="exn">'+esc(R.t)+(x==="primer"?' <span style="color:var(--mut);font-weight:600">· optional</span>':'')+(q>=M?' <span style="color:var(--good)">✓</span>':'')+'</div><div class="tgt">'+esc(mobSummary(R))+(q?' · '+q+' of '+M+' complete':'')+'</div><div class="meta">'+esc(x==="primer"?R.when:R.note)+'</div></div>');
-  if(x==="primer"&&!q&&!MOBOPEN.primer){var sh=el('<button class="btn ghost sm">Show the '+M+' exercises</button>');sh.onclick=function(){MOBOPEN.primer=true;render();};cd.appendChild(sh);}
-  else cd.appendChild(mobList(x,k));
-  a.appendChild(cd);if(x===rid)a.appendChild(ty);
+ var tc=el('<div class="card" style="margin-top:12px"><div class="exn" style="font-size:14px">What type of day is it?</div><div class="pick"></div></div>');
+ ["gym","match","practice"].forEach(function(v){var b=el('<button class="chip'+(ty===v?" on":"")+'">'+DAYTYPES[v].s+'</button>');b.onclick=function(){setDayType(k,v);render();};tc.querySelector(".pick").appendChild(b);});
+ if(ty==="gym"){
+  var gp=el('<div class="pick"></div>');
+  [["squat","Squat day"],["hinge","Hinge day"]].forEach(function(x){var b=el('<button class="chip'+(gymKind(k)===x[0]?" on":"")+'">'+x[1]+'</button>');b.onclick=function(){setGymKind(k,x[0]);render();};gp.appendChild(b);});
+  tc.appendChild(gp);
+ }
+ tc.appendChild(el('<div class="meta">Set from your week: matches Mon and Wed, gym Fri (hinge) and Sun (squat), practice the other days. Change it when the day moves.</div>'));
+ a.appendChild(tc);
+ var names=ses.map(function(x){return ROUTINES[x].t;}).join(" + ");
+ var head=isDone(k)?"Complete":c[0]?c[0]+" of "+c[1]+" exercises complete":diff>0?(ses.length>1?ses.length+" sessions":"1 session"):diff<0?"Not done":"Not started yet";
+ var sub=names+" · about "+dayMins(k)+" minutes"+(diff===0?" · streak "+n+(n===1?" day":" days"):"");
+ a.appendChild(el('<div class="upnext"><div class="k">'+esc(DAYTYPES[ty].t)+'</div><div class="d">'+esc(head)+'</div><div class="m">'+esc(sub)+'</div></div>'));
+ var ids=ses.slice();RORDER.forEach(function(x){if(ids.indexOf(x)<0&&doneCount(k,x)>0)ids.push(x);});
+ ids.forEach(function(x,i){
+  var R=ROUTINES[x],q=doneCount(k,x),M=R.steps.length,extra=ses.indexOf(x)<0;
+  var cd=el('<div class="card"><div class="exn">'+(ses.length>1&&!extra?(i+1)+". ":"")+esc(R.t)+(q>=M?' <span style="color:var(--good)">✓</span>':'')+'</div><div class="tgt">'+esc(mobSummary(R))+(q?' · '+q+' of '+M+' complete':'')+'</div><div class="meta"><b>'+esc(extra?"Not part of this type of day":(WHEN[ty][x]||""))+'</b></div><div class="meta">'+esc(R.note)+'</div></div>');
+  cd.appendChild(mobList(x,k));a.appendChild(cd);
  });
  a.appendChild(el('<div class="warn"><b>The one rule.</b> A stretch is right. A sharp pinch at the top or front of the shoulder is not: back off or skip that drill. Forcing past a block does not build range.</div>'));
 }
@@ -755,8 +863,8 @@ function showLog(a){
  ["M","T","W","T","F","S","S"].forEach(function(x){g.appendChild(el('<div class="h">'+x+'</div>'));});
  for(var i=0;i<lead;i++)g.appendChild(el('<div></div>'));
  for(var j=1;j<=days;j++)(function(k,j){
-  var ok=isDone(k),q=doneCount(k,planned(k));
-  var c=el('<button class="c'+(ok?" ok":q?" part":"")+(k===T?" now":"")+(k===S?" sel":"")+'" aria-label="'+esc(niceDay(k))+'">'+j+'<small>'+(ok?"✓":q?q+"/"+ROUTINES[planned(k)].steps.length:DAYTYPES[dayType(k)].s)+'</small></button>');
+  var ok=isDone(k),q=dayCount(k)[0];
+  var c=el('<button class="c'+(ok?" ok":q?" part":"")+(k===T?" now":"")+(k===S?" sel":"")+'" aria-label="'+esc(niceDay(k))+'">'+j+'<small>'+dayMark(k)+'</small></button>');
   c.onclick=function(){pickDay(k);try{window.scrollTo(0,0);}catch(e){}};g.appendChild(c);
  })(dayKey(new Date(y,mo,j)),j);
  a.appendChild(g);
@@ -764,7 +872,7 @@ function showLog(a){
  a.appendChild(el('<div class="upnext" style="margin-top:14px"><div class="k">Streak</div><div class="d">'+n+(n===1?" day":" days")+' in a row</div><div class="m">'+tot+(tot===1?" day":" days")+' completed in total</div></div>'));
  var keys=Object.keys(DB.days).filter(function(k){return dayDone(k).length;}).sort().reverse();
  var l=el('<div class="card"><div class="exn">Days completed</div></div>');
- if(!keys.length)l.appendChild(el('<div class="mut" style="margin-top:6px">Nothing yet. Tick off every exercise in a session and the day appears here.</div>'));
+ if(!keys.length)l.appendChild(el('<div class="mut" style="margin-top:6px">Nothing yet. Tick off every exercise in a session and it appears here.</div>'));
  keys.slice(0,60).forEach(function(k){
   var row=el('<div class="lrow"><div class="ld">'+esc(niceDay(k))+'</div><div class="lw">'+esc(dayDone(k).map(function(id){return ROUTINES[id].t;}).join(" + "))+'</div><button class="'+(ARMED===k?"arm":"")+'">'+(ARMED===k?"Tap again":"Remove")+'</button></div>');
   row.querySelector("button").onclick=function(){if(ARMED===k){ARMED=null;unlogDay(k);}else ARMED=k;render();};
@@ -775,23 +883,25 @@ function showLog(a){
 }
 function showGuide(a){
  a.appendChild(el('<h2 class="scr">Guide</h2>'));
- a.appendChild(el('<div class="card"><div class="exn">What the serve half is for: a deep racket drop</div><ul class="pl">'+
+ a.appendChild(el('<div class="card"><div class="exn">What the shoulder drills are for: a deep racket drop</div><ul class="pl">'+
   '<li><b>Upper-back arch.</b> The chest lifts toward the sky. If the upper back is stiff, the shoulder joint has to supply all the range.</li>'+
   '<li><b>Shoulder blades that tip back</b>, with loose lats and chest letting them.</li>'+
   '<li><b>Shoulder layback</b> (outward rotation). Tennis players usually have more of this than they need on the serving side, and less inward rotation.</li>'+
   '<li><b>A loose arm and leg drive.</b> The racket is not pulled down. The legs push, the chest lifts, and the racket falls like the end of a whip.</li></ul></div>'));
  a.appendChild(el('<div class="card"><div class="exn">How to use it</div><ul class="pl">'+
-  '<li><b>Full session</b> on every day without the gym. For flexibility, the total minutes in the week are what count, not the number of sessions. Daily is there to build the habit, so a missed day costs little.</li>'+
-  '<li><b>Pre-serve primer</b> courtside before a basket of serves. Before a match, keep the pre-tennis primer in the Training Logger.</li>'+
-  '<li><b>Gym-day version</b> when you lift: the gym warm-up covers the rest.</li>'+
-  '<li><b>Tick each exercise</b> as you finish it, in the list or in the guided routine. The day counts once all of them are ticked. Stop halfway and Continue picks up where you left off.</li>'+
+  '<li><b>One app for all mobility.</b> Pick the type of day and it shows the sessions for that day and nothing else. It is set for you from your week.</li>'+
+  '<li><b>Gym day:</b> the gym warm-up at the gym, after the bike, then the shoulder set any time, ideally before your practice at home.</li>'+
+  '<li><b>Match day:</b> the full session earlier in the day, then the court warm-up at the court.</li>'+
+  '<li><b>Practice day:</b> the full session, ideally right before you practice.</li>'+
+  '<li>For flexibility, the total minutes in the week are what count, not the number of sessions. Daily is there to build the habit, so a missed day costs little.</li>'+
+  '<li><b>Tick each exercise</b> as you finish it, in the list or in the guided routine. The day counts once every session shown for it is complete. Stop halfway and Continue picks up where you left off.</li>'+
   '<li><b>Other days:</b> use the arrows, tap a day in the week, or open Calendar. Past days can still be ticked; future days are to look at.</li>'+
   '<li>Holds stay mild, 3 or 4 out of 10. Reps are slow, with a breath out at the end of the range.</li>'+
   '<li>Expect to feel the difference in the drills within two to three weeks, and in the serve a little later. Nobody has measured how long it takes for you.</li></ul></div>'));
  a.appendChild(el('<div class="card"><div class="exn">What changed from the original list</div><ul class="pl">'+
   '<li><b>Kept:</b> the bench stretch, open books and wall slides, with the same clips.</li>'+
   '<li><b>Replaced:</b> the stretch where the other hand levers the racket to force the forearm back. It pushes the joint to its end range in the cocked position, which is where the lining of the socket and the front of the capsule take the strain, and outward rotation is the one thing serving shoulders usually already have. The face-down lift-off trains the same position with your own muscles, inside the range you control.</li>'+
-  '<li><b>Added:</b> the cross-body stretch for inward rotation, and a slow shadow serve, so the range gets used.</li><li><b>31 Dec 2026:</b> hip rotation, the front of the hips and the ankles joined the daily session, because two gym days a week no longer cover them. The twice-weekly long session is retired. Its extra drills stay in the Drills tab.</li></ul></div>'));
+  '<li><b>Added:</b> the cross-body stretch for inward rotation.</li><li><b>31 Dec 2026:</b> hip rotation, the front of the hips and the ankles joined the daily session, because two gym days a week no longer cover them. The twice-weekly long session is retired. Its extra drills stay in the Drills tab.</li><li><b>31 Dec 2026, later:</b> all mobility moved here. The two gym warm-ups and the court warm-up came over from the Training Logger unchanged. The pre-serve primer is retired: the shoulder set and the court warm-up cover its drills, and your beach tennis sessions open with no-hit serve work.</li></ul></div>'));
  var ev=el('<div class="card"><div class="exn">The evidence, graded</div><div class="meta">Read from abstracts and summaries, not full papers. Most participants were younger than you.</div></div>');
  [["moderate","Weekly stretching time drives flexibility gains, peaking near 10 minutes per muscle a week. How many sessions it is split into made no difference: a meta-analysis of 189 studies.","https://pubmed.ncbi.nlm.nih.gov/39614059/","Sports Medicine, 2024"],
   ["moderate","Strength training improves range of motion about as much as stretching, which is why the hamstrings, quads and inner thighs are left to your leg days: a meta-analysis of 55 studies.","https://link.springer.com/article/10.1007/s40279-022-01804-x","Sports Medicine, 2023"],
@@ -799,7 +909,7 @@ function showGuide(a){
   ["weak","An eight-week program of upper-back and shoulder mobility plus shoulder-girdle strength, four times a week, improved upper-back mobility and shoulder rotation in young competitive tennis players. One small study.","https://www.frontiersin.org/journals/sports-and-active-living/articles/10.3389/fspor.2023.1128075/full","Frontiers in Sports and Active Living, 2023"],
   ["moderate","Cross-body and sleeper stretches increase inward rotation in overhead athletes who have lost it, including a randomized trial in tennis players. Whether you have lost any has not been measured.","https://pmc.ncbi.nlm.nih.gov/articles/PMC10241818","Scientific Reports, 2023"],
   ["moderate","End-range outward rotation with the arm out to the side is a recognised way the top of the socket lining gets injured in overhead athletes; care focuses on inward rotation, the shoulder blade and the cuff. This is the reason for the replacement above.","https://pmc.ncbi.nlm.nih.gov/articles/PMC5894372","National Athletic Trainers' Association position statement, 2018"],
-  ["opinion","The slow shadow serve and the exact reps and holds are coaching judgment, not trial results.","",""]
+  ["opinion","The exact reps and holds are coaching judgment, not trial results.","",""]
  ].forEach(function(e){ev.appendChild(el('<div class="ev"><span class="grade">'+e[0]+'</span>'+esc(e[1])+(e[2]?' <a target="_blank" rel="noopener" href="'+e[2]+'">'+esc(e[3])+' ›</a>':'')+'</div>'));});
  a.appendChild(ev);
  var ar=el('<div class="card"><div class="exn">Serving arm</div><div class="meta">Used to label the one-arm drills.</div><div class="pick"></div></div>');
