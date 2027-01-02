@@ -163,7 +163,7 @@ body.mob-on{overflow:hidden;}
    when the page is opened inside Claude, is also kept with the page so phone and
    computer show the same streak.
    ========================================================= */
-var BUILD="2026-12-31-c";
+var BUILD="2027-01-01-a";
 
 /* v = YouTube id of a single-drill clip, vs = its length in seconds, vt = seconds to skip. */
 var DRILLS={
@@ -296,7 +296,14 @@ var ROUTINES={
    {d:"bench",r:8,pace:6,prep:12},
    {d:"knee_wall",r:10,sides:2,pace:2.5,prep:12},
    {d:"wall_slide",r:10,pace:5,prep:8},
-   {d:"xbody",s:30,sets:2,arm:1,prep:8}]},
+   {d:"xbody",s:30,sets:3,arm:1,prep:8}]},
+ base:{t:"Hips, ankles and upper back",
+  note:"The full session without the shoulder drills: no serving or overhead hitting today. Runs from the floor up. You need a bench or chair, a wall and a pad.",
+  steps:[
+   {d:"openbook",r:6,sides:2,pace:5,prep:8},
+   {d:"hip9090",r:10,alt:1,prep:8},
+   {d:"couch",s:45,sides:2,prep:12},
+   {d:"knee_wall",r:10,sides:2,pace:2.5,prep:12}]},
  gw_squat:{t:"Gym warm-up · squat day",note:GYMNOTE,
   steps:[
    {d:"knee_wall",r:10,sides:2},
@@ -317,12 +324,12 @@ var ROUTINES={
    {d:"bird_dog",r:10,alt:1,sets:2,pace:4,prep:8},
    {d:"dowel_hinge",r:10}]},
  gym:{t:"Shoulder set",
-  note:"The shoulder and upper-back drills the gym warm-up does not cover. You need a bench or chair and a wall.",
+  note:"The serving-shoulder drills, for days you serve or hit overhead. You need a bench or chair and a wall.",
   steps:[
    {d:"prone_lift",s:3,r:6,prep:10},
    {d:"bench",r:8,pace:6,prep:12},
    {d:"wall_slide",r:10,pace:5,prep:12},
-   {d:"xbody",s:30,sets:2,arm:1,prep:8}]},
+   {d:"xbody",s:30,sets:3,arm:1,prep:8}]},
  court:{t:"Court warm-up",
   note:"Fluids and electrolytes before you start. Keep a light band in your bag. The last two drills are at technique speed only. After the match, walk for 5 minutes.",
   steps:[
@@ -338,7 +345,7 @@ var ROUTINES={
  daily:{t:"Daily five",steps:[]},
  long:{t:"Long session",steps:[]}
 };
-var RORDER=["full","gw_squat","gw_hinge","gym","court"],LOGGED=RORDER.concat(["primer","daily","long"]);
+var RORDER=["full","base","gw_squat","gw_hinge","gym","court"],LOGGED=RORDER.concat(["primer","daily","long"]);
 
 /* ---------- helpers ---------- */
 function el(h){var d=document.createElement("div");d.innerHTML=h;return d.firstElementChild;}
@@ -360,11 +367,18 @@ function niceDay(k){var d=keyDate(k);return DOW[d.getDay()]+" "+d.getDate()+" "+
 var LS="serve_mob_v1",DB={days:{},arm:"right"},SYNC="local",cdb=null;
 function loadLocal(){try{var r=localStorage.getItem(LS);if(r){var o=JSON.parse(r);if(o&&o.days)DB=o;if(!DB.arm)DB.arm="right";}}catch(e){}}
 function saveLocal(){try{localStorage.setItem(LS,JSON.stringify(DB));}catch(e){}}
-function drillDone(k,rid,d){
+/* The full session = "base" + the shoulder set ("gym"), so a drill ticked in one counts in the others.
+   own=true looks only at the routine's own ticks. */
+var SHARE={full:["base","gym"],base:["full"],gym:["full"]};
+function drillDone(k,rid,d,own){
  var r=DB.days[k];if(!r)return false;
- var a=r[rid]||"",b=r[rid+":"+d]||"",on=a>b?a:b,o=r._off||"",x=r["x:"+rid+":"+d]||"";
- return !!on&&on>o&&on>x;
+ var ids=[rid];
+ if(!own)(SHARE[rid]||[]).forEach(function(x){if(ROUTINES[x].steps.some(function(st){return st.d===d;}))ids.push(x);});
+ var on="",x="";
+ ids.forEach(function(i){[r[i],r[i+":"+d]].forEach(function(v){if(v&&v>on)on=v;});var xv=r["x:"+i+":"+d];if(xv&&xv>x)x=xv;});
+ return !!on&&on>(r._off||"")&&on>x;
 }
+function ownCount(k,rid){return ROUTINES[rid].steps.filter(function(st){return drillDone(k,rid,st.d,true);}).length;}
 function doneCount(k,rid){return ROUTINES[rid].steps.filter(function(st){return drillDone(k,rid,st.d);}).length;}
 function routineDone(k,rid){
  var r=DB.days[k];if(!r)return false;
@@ -375,7 +389,11 @@ function routineDone(k,rid){
  var on=r[rid]||"";
  return !!on&&on>(r._off||"")&&!Object.keys(r).some(function(f){return f.indexOf("x:"+rid+":")===0&&r[f]>=on;});
 }
-function dayDone(k){return LOGGED.filter(function(rid){return routineDone(k,rid);});}
+/* the sessions to name for a day: the ones it asks for, plus any other he completed himself */
+function dayDone(k){
+ var ses=k<"2027-01-01"?[]:sessions(k),r=DB.days[k]||{},off=r._off||"";
+ return LOGGED.filter(function(rid){return routineDone(k,rid)&&(ses.indexOf(rid)>=0||(!!r[rid]&&r[rid]>off));});
+}
 function stampAfter(k){var r=DB.days[k]||{},m=nowISO();Object.keys(r).forEach(function(f){var v=String(r[f]).slice(0,24);if(v>=m)m=new Date(Date.parse(v)+1).toISOString();});return m;}
 function tickDrill(k,rid,d,on){
  var r=DB.days[k]||(DB.days[k]={}),t=stampAfter(k);
@@ -389,16 +407,21 @@ function tickAll(k,rid){var r=DB.days[k]||(DB.days[k]={});r[rid]=stampAfter(k);s
 var WEEKPLAN=["gym","match","practice","match","practice","gym","practice"];
 var DAYTYPES={gym:{t:"Gym day",s:"Gym"},match:{t:"Match day",s:"Match"},practice:{t:"Practice day",s:"Practice"}};
 var OLDTYPE={tennis:"match",rest:"practice"};
-var WHEN={gym:{gw_squat:"At the gym · after the bike",gw_hinge:"At the gym · after the bike",gym:"Any time today · ideal right before your practice at home"},
- match:{full:"Earlier in the day · not right before you play",court:"At the court · before your practice and the match"},
- practice:{full:"Any time · ideal right before you practice"}};
+var WHEN={gym:{gw_squat:"At the gym · after the bike",gw_hinge:"At the gym · after the bike",gym:"Right before your serve practice at home"},
+ match:{full:"Earlier in the day · not right before you play",base:"Earlier in the day · not right before you play",court:"At the court · before your practice and the match"},
+ practice:{full:"Right before you practice",base:"Any time · ideal right before you practice"}};
 function pick(k,f){var r=DB.days[k];return r&&r[f]?String(r[f]).split("|")[1]:"";}
 function dayType(k){var v=pick(k,"_type");v=OLDTYPE[v]||v;return DAYTYPES[v]?v:WEEKPLAN[keyDate(k).getDay()];}
 function setDayType(k,v){var r=DB.days[k]||(DB.days[k]={});r._type=stampAfter(k)+"|"+v;saveLocal();dbPush(k);}
+/* Shoulder drills only on days he serves or hits overhead (his ask, 1 Jan 2027). From the Beach Tennis plan:
+   Mon and Wed matches, Fri kick-serve practice, Sat smashes and hooks off the ball machine. Any match day counts. */
+var SERVEPLAN=[0,1,0,1,0,1,1];
+function serveDay(k){var v=pick(k,"_serve");return v==="yes"?true:v==="no"?false:(dayType(k)==="match"||!!SERVEPLAN[keyDate(k).getDay()]);}
+function setServe(k,v){var r=DB.days[k]||(DB.days[k]={});r._serve=stampAfter(k)+"|"+(v?"yes":"no");saveLocal();dbPush(k);}
 function gymKind(k){var v=pick(k,"_gym");return v==="squat"||v==="hinge"?v:(keyDate(k).getDay()===5?"hinge":"squat");}
 function setGymKind(k,v){var r=DB.days[k]||(DB.days[k]={});r._gym=stampAfter(k)+"|"+v;saveLocal();dbPush(k);}
 /* the sessions a day asks for */
-function sessions(k){var t=dayType(k);return t==="gym"?["gw_"+gymKind(k),"gym"]:t==="match"?["full","court"]:["full"];}
+function sessions(k){var t=dayType(k),sv=serveDay(k),m=sv?"full":"base";return t==="gym"?(sv?["gw_"+gymKind(k),"gym"]:["gw_"+gymKind(k)]):t==="match"?[m,"court"]:[m];}
 function dayCount(k){var d=0,n=0;sessions(k).forEach(function(rid){d+=doneCount(k,rid);n+=ROUTINES[rid].steps.length;});return [d,n];}
 function nextOpen(k){return sessions(k).filter(function(rid){return !routineDone(k,rid);})[0]||"";}
 function dayMins(k){var t=0;sessions(k).forEach(function(rid){t+=mobSecs(ROUTINES[rid]);});return Math.round(t/60);}
@@ -824,13 +847,17 @@ function showToday(a){
   [["squat","Squat day"],["hinge","Hinge day"]].forEach(function(x){var b=el('<button class="chip'+(gymKind(k)===x[0]?" on":"")+'">'+x[1]+'</button>');b.onclick=function(){setGymKind(k,x[0]);render();};gp.appendChild(b);});
   tc.appendChild(gp);
  }
- tc.appendChild(el('<div class="meta">Set from your week: matches Mon and Wed, gym Fri (hinge) and Sun (squat), practice the other days. Change it when the day moves.</div>'));
+ var sv=serveDay(k),sp=el('<div><div class="exn" style="font-size:14px;margin-top:12px">Serving or hitting overhead today?</div><div class="pick"></div></div>');
+ [[true,"Yes"],[false,"No"]].forEach(function(x){var b=el('<button class="chip'+(sv===x[0]?" on":"")+'">'+x[1]+'</button>');b.onclick=function(){setServe(k,x[0]);render();};sp.querySelector(".pick").appendChild(b);});
+ tc.appendChild(sp);
+ tc.appendChild(el('<div class="meta">'+(sv?"Yes: the shoulder drills are in today.":"No: no shoulder drills today.")+' Set from your week: matches Mon and Wed, gym Fri (hinge) and Sun (squat), practice the other days; serving or overhead on Mon, Wed, Fri and Sat. Change either when the day moves.</div>'));
  a.appendChild(tc);
  var names=ses.map(function(x){return ROUTINES[x].t;}).join(" + ");
  var head=isDone(k)?"Complete":c[0]?c[0]+" of "+c[1]+" exercises complete":diff>0?(ses.length>1?ses.length+" sessions":"1 session"):diff<0?"Not done":"Not started yet";
  var sub=names+" · about "+dayMins(k)+" minutes"+(diff===0?" · streak "+n+(n===1?" day":" days"):"");
  a.appendChild(el('<div class="upnext"><div class="k">'+esc(DAYTYPES[ty].t)+'</div><div class="d">'+esc(head)+'</div><div class="m">'+esc(sub)+'</div></div>'));
- var ids=ses.slice();RORDER.forEach(function(x){if(ids.indexOf(x)<0&&doneCount(k,x)>0)ids.push(x);});
+ var ids=ses.slice(),fam={};ses.forEach(function(x){(SHARE[x]||[]).forEach(function(y){fam[y]=1;});});
+ RORDER.forEach(function(x){if(ids.indexOf(x)<0&&!fam[x]&&ownCount(k,x)>0)ids.push(x);});
  ids.forEach(function(x,i){
   var R=ROUTINES[x],q=doneCount(k,x),M=R.steps.length,extra=ses.indexOf(x)<0;
   var cd=el('<div class="card"><div class="exn">'+(ses.length>1&&!extra?(i+1)+". ":"")+esc(R.t)+(q>=M?' <span style="color:var(--good)">✓</span>':'')+'</div><div class="tgt">'+esc(mobSummary(R))+(q?' · '+q+' of '+M+' complete':'')+'</div><div class="meta"><b>'+esc(extra?"Not part of this type of day":(WHEN[ty][x]||""))+'</b></div><div class="meta">'+esc(R.note)+'</div></div>');
@@ -890,9 +917,10 @@ function showGuide(a){
   '<li><b>A loose arm and leg drive.</b> The racket is not pulled down. The legs push, the chest lifts, and the racket falls like the end of a whip.</li></ul></div>'));
  a.appendChild(el('<div class="card"><div class="exn">How to use it</div><ul class="pl">'+
   '<li><b>One app for all mobility.</b> Pick the type of day and it shows the sessions for that day and nothing else. It is set for you from your week.</li>'+
-  '<li><b>Gym day:</b> the gym warm-up at the gym, after the bike, then the shoulder set any time, ideally before your practice at home.</li>'+
+  '<li><b>Shoulder drills only when you serve.</b> They are in on days you serve or hit overhead (Mon, Wed, Fri, Sat) and out on the others. Answer Yes or No on the day to change it.</li>'+
+  '<li><b>Gym day:</b> the gym warm-up at the gym, after the bike. On a serving day, add the shoulder set right before your serve practice.</li>'+
   '<li><b>Match day:</b> the full session earlier in the day, then the court warm-up at the court.</li>'+
-  '<li><b>Practice day:</b> the full session, ideally right before you practice.</li>'+
+  '<li><b>Practice day:</b> the full session on a serving day; on the others, the shorter session for hips, ankles and upper back.</li>'+
   '<li>For flexibility, the total minutes in the week are what count, not the number of sessions. Daily is there to build the habit, so a missed day costs little.</li>'+
   '<li><b>Tick each exercise</b> as you finish it, in the list or in the guided routine. The day counts once every session shown for it is complete. Stop halfway and Continue picks up where you left off.</li>'+
   '<li><b>Other days:</b> use the arrows, tap a day in the week, or open Calendar. Past days can still be ticked; future days are to look at.</li>'+
@@ -901,7 +929,7 @@ function showGuide(a){
  a.appendChild(el('<div class="card"><div class="exn">What changed from the original list</div><ul class="pl">'+
   '<li><b>Kept:</b> the bench stretch, open books and wall slides, with the same clips.</li>'+
   '<li><b>Replaced:</b> the stretch where the other hand levers the racket to force the forearm back. It pushes the joint to its end range in the cocked position, which is where the lining of the socket and the front of the capsule take the strain, and outward rotation is the one thing serving shoulders usually already have. The face-down lift-off trains the same position with your own muscles, inside the range you control.</li>'+
-  '<li><b>Added:</b> the cross-body stretch for inward rotation.</li><li><b>31 Dec 2026:</b> hip rotation, the front of the hips and the ankles joined the daily session, because two gym days a week no longer cover them. The twice-weekly long session is retired. Its extra drills stay in the Drills tab.</li><li><b>31 Dec 2026, later:</b> all mobility moved here. The two gym warm-ups and the court warm-up came over from the Training Logger unchanged. The pre-serve primer is retired: the shoulder set and the court warm-up cover its drills, and your beach tennis sessions open with no-hit serve work.</li></ul></div>'));
+  '<li><b>Added:</b> the cross-body stretch for inward rotation.</li><li><b>31 Dec 2026:</b> hip rotation, the front of the hips and the ankles joined the daily session, because two gym days a week no longer cover them. The twice-weekly long session is retired. Its extra drills stay in the Drills tab.</li><li><b>1 Jan 2027:</b> the shoulder drills moved to serving and overhead days only, four days a week instead of seven. The cross-body stretch went from two holds to three on those days, so its weekly total stays close to what it was: weekly minutes are what build range, not the number of days.</li><li><b>31 Dec 2026, later:</b> all mobility moved here. The two gym warm-ups and the court warm-up came over from the Training Logger unchanged. The pre-serve primer is retired: the shoulder set and the court warm-up cover its drills, and your beach tennis sessions open with no-hit serve work.</li></ul></div>'));
  var ev=el('<div class="card"><div class="exn">The evidence, graded</div><div class="meta">Read from abstracts and summaries, not full papers. Most participants were younger than you.</div></div>');
  [["moderate","Weekly stretching time drives flexibility gains, peaking near 10 minutes per muscle a week. How many sessions it is split into made no difference: a meta-analysis of 189 studies.","https://pubmed.ncbi.nlm.nih.gov/39614059/","Sports Medicine, 2024"],
   ["moderate","Strength training improves range of motion about as much as stretching, which is why the hamstrings, quads and inner thighs are left to your leg days: a meta-analysis of 55 studies.","https://link.springer.com/article/10.1007/s40279-022-01804-x","Sports Medicine, 2023"],
